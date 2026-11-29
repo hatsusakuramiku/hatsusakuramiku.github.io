@@ -1017,3 +1017,57 @@ html[data-theme="dark"] #fps {
   .dm-stage .dm-glow { height: 22%; }
 }
 @media (prefers-reduced-motion: reduce) { .dm-stage { display: none !important; } }
+
+/* ============================================================================
+ * 18. a11y：跳到正文 + 统一 focus-visible（2026-11-29）
+ * ----------------------------------------------------------------------------
+ * 由 scripts/a11y-skip-link.js 在 <body> 后插入 .skip-to-content；
+ * 本段只负责「默认移出视口、聚焦时滑入」与键盘焦点环。
+ * 配色从 --theme-color 派生，跟随美化面板的主题色。
+ * ========================================================================== */
+.skip-to-content {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 10000;
+  padding: 10px 18px;
+  border-radius: 0 0 10px 10px;
+  background: var(--theme-color, #39c5bb);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+  transition: top .18s ease;
+}
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  top: 0;
+  color: #fff;
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+:focus-visible {
+  outline: 2px solid var(--theme-color, #39c5bb);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+ * 19. 文章正文 h1 降级后的视觉补偿（2026-11-29，配套 scripts/heading-demote.js）
+ * ----------------------------------------------------------------------------
+ * 正文 h1 变成 h2.demoted-h1 后，默认字号会从 2em 掉到 1.5em，
+ * 风车图标也会从 h1 的粉色/1.3rem 变成 h2 的红色/1.1rem。
+ * 这里只对 .demoted-h1 还原原 h1 的字号、左内边距与图标参数，不影响真正的 h2。
+ * ========================================================================== */
+#article-container .demoted-h1 {
+  font-size: 2em;
+  padding-left: 32px;
+}
+#article-container .demoted-h1:hover {
+  padding-left: 38px;
+}
+#content-inner.layout #article-container .demoted-h1::before {
+  color: #ef50a8;
+  margin-left: -1.55rem;
+  font-size: 1.3rem;
+  margin-top: -0.23rem;
+}

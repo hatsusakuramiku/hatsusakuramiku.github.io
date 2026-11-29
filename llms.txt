@@ -1,0 +1,18 @@
+# 初樱小站
+
+> 初樱小站（初桜未来の小站）是一个中文数学学习笔记站，用 Hexo + Fomalhaut 构建。文章按「基础 / 标准 / 深入 / 拓展」四层结构写作，面向看过但没吃透的读者。
+
+## 系列入口
+
+- 数学分析：https://hsmk.mikufans.date/posts/cfe53629.html
+- 高等代数：https://hsmk.mikufans.date/posts/baee07cd.html
+- 实变函数与泛函分析：https://hsmk.mikufans.date/posts/ba3bcc9.html
+- 复变函数：https://hsmk.mikufans.date/posts/6995c0f1.html
+- 数学物理方程：https://hsmk.mikufans.date/posts/3f4fb0df.html
+- 微分方程数值解：https://hsmk.mikufans.date/posts/7efa69f2.html
+- 写作规范：https://hsmk.mikufans.date/posts/caa18826.html
+
+## 约定
+
+- 文章 URL 使用 abbrlink（crc32），形如 /posts/<8位十六进制>.html，与标题改动解耦。
+- 公式使用 MathJax；代码块按语言高亮。
