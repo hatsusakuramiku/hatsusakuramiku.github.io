@@ -1106,3 +1106,27 @@ html[data-theme="dark"] #fps {
   min-height: 24px;
   padding-block: 2px;
 }
+
+/* 2026-11-29：摘要卡分类/标签链接同样从 #969797 提到可读对比度 */
+.recent-post-meta .article-meta__categories,
+.recent-post-meta .article-meta__tags {
+  color: #6b6b6b;
+}
+[data-theme="dark"] .recent-post-meta .article-meta__categories,
+[data-theme="dark"] .recent-post-meta .article-meta__tags {
+  color: #b3b3b3;
+}
+#ghbdages .github-badge {
+  min-width: 24px;
+  padding-inline: 2px;
+}
+
+/* 2026-11-29：主题的 a 规则特异性较高，用 id 作用域覆盖摘要卡分类/标签颜色 */
+#content-inner .recent-post-meta .article-meta-wrap a.article-meta__categories,
+#content-inner .recent-post-meta .article-meta-wrap a.article-meta__tags {
+  color: #6b6b6b;
+}
+[data-theme="dark"] #content-inner .recent-post-meta .article-meta-wrap a.article-meta__categories,
+[data-theme="dark"] #content-inner .recent-post-meta .article-meta-wrap a.article-meta__tags {
+  color: #b3b3b3;
+}
