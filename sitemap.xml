@@ -1151,20 +1151,6 @@
   </url>
   
   <url>
-    <loc>https://hsmk.mikufans.date/categories/Hexo-%E4%BD%BF%E7%94%A8/</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hsmk.mikufans.date/categories/%E7%9C%9F%E5%AF%BB-Bot/</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hsmk.mikufans.date/categories/%E7%AE%97%E6%B3%95/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -1172,7 +1158,21 @@
   </url>
   
   <url>
+    <loc>https://hsmk.mikufans.date/categories/Hexo-%E4%BD%BF%E7%94%A8/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hsmk.mikufans.date/categories/%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hsmk.mikufans.date/categories/%E7%9C%9F%E5%AF%BB-Bot/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
