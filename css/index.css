@@ -6675,7 +6675,7 @@ blockquote.pullquote.right {
 @font-face {
   font-family: LXGW;
   /* 霞鹜文楷（LXGW WenKai）· SIL OFL 1.1 · 本地子集，覆盖站点现有全部汉字
-     生成方式见 source/fonts/README.md；缺字回落到系统字体 */
+     生成方式见 docs/fonts-subset.md；缺字回落到系统字体 */
   src: url(/fonts/lxgw-wenkai-subset.woff2) format('woff2');
   font-display: swap;
 }
