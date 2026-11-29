@@ -1071,3 +1071,38 @@ html[data-theme="dark"] #fps {
   font-size: 1.3rem;
   margin-top: -0.23rem;
 }
+
+/* ============================================================================
+ * 20. 可访问性补丁（2026-11-29，Chromium/Lighthouse 验收）
+ * ----------------------------------------------------------------------------
+ * - .sr-only：给只有图标的翻页链接补可读文本
+ * - 摘要卡日期 #969797 在 #fafafa 上对比度 2.8，提到 4.5 以上
+ * - 页脚徽标点击区至少 24px 高，避免 target-size 失败
+ * ========================================================================== */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.recent-post-meta .article-meta-wrap,
+.recent-post-meta .article-meta-wrap a,
+.recent-post-meta .post-meta-date,
+.recent-post-meta .post-meta-date time {
+  color: #6b6b6b;
+}
+[data-theme="dark"] .recent-post-meta .article-meta-wrap,
+[data-theme="dark"] .recent-post-meta .article-meta-wrap a,
+[data-theme="dark"] .recent-post-meta .post-meta-date,
+[data-theme="dark"] .recent-post-meta .post-meta-date time {
+  color: #b3b3b3;
+}
+#ghbdages .github-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 2px;
+}
