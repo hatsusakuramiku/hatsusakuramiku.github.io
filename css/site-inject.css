@@ -1212,3 +1212,12 @@ html[data-theme="dark"] #fps {
   background-color: #1f7a73 !important;
   color: #ffffff !important;
 }
+
+/* 2026-11-30：浅色公告链接与日历柱文字对比度 */
+.card-announcement .anno_content,
+.card-announcement .anno_content font {
+  color: #1f5f9e !important;
+}
+#content-inner .cd-rows .cd-row .cd-bar b {
+  color: #2f4f4f !important;
+}
