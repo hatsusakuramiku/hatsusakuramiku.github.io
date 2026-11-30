@@ -1182,3 +1182,17 @@ html[data-theme="dark"] #fps {
 [data-theme="dark"] .card-widget #welcome-info b center {
   color: #b0bab8;
 }
+
+/* 2026-11-29：深色资讯卡/日历的最终对比度（主题选择器优先级高，直接 important） */
+[data-theme="dark"] .wi-time-k,
+[data-theme="dark"] .wi-visit-label,
+[data-theme="dark"] .wi-bar-n,
+[data-theme="dark"] .wi-year {
+  color: #b8b8b8 !important;
+}
+[data-theme="dark"] .cd-rows .cd-row .cd-bar b {
+  color: #d0dadd !important;
+}
+[data-theme="dark"] .card-widget #welcome-info b center {
+  color: #b8c2c0 !important;
+}
