@@ -1206,3 +1206,9 @@ html[data-theme="dark"] #fps {
 [data-theme="dark"] .card-widget #welcome-info b center {
   opacity: 1 !important;
 }
+
+/* 2026-11-29：页脚「点击开启星辰之旅」按钮，原浅青字在主题色上仅 1.69 */
+#footer-wrap .btn-xz {
+  background-color: #1f7a73 !important;
+  color: #ffffff !important;
+}
