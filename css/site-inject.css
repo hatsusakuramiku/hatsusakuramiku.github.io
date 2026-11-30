@@ -1168,3 +1168,17 @@ html[data-theme="dark"] #fps {
 [data-theme="dark"] #content-inner #catalog_magnet .magnet_link_more {
   color: #bbbbbb;
 }
+
+/* 2026-11-29：深色侧栏资讯卡/日历的临界对比度 */
+[data-theme="dark"] #content-inner .wi-time-k,
+[data-theme="dark"] #content-inner .wi-visit-label,
+[data-theme="dark"] #content-inner .wi-bar-n,
+[data-theme="dark"] #content-inner .wi-year {
+  color: #a9a9a9;
+}
+[data-theme="dark"] #content-inner .cd-rows .cd-row .cd-bar b {
+  color: #c2ced2;
+}
+[data-theme="dark"] .card-widget #welcome-info b center {
+  color: #b0bab8;
+}
