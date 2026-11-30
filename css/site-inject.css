@@ -1196,3 +1196,13 @@ html[data-theme="dark"] #fps {
 [data-theme="dark"] .card-widget #welcome-info b center {
   color: #b8c2c0 !important;
 }
+
+/* 2026-11-29：上述标签自带 0.55 opacity，会把对比度再压一半；深色模式恢复不透明 */
+[data-theme="dark"] .wi-time-k,
+[data-theme="dark"] .wi-visit-label,
+[data-theme="dark"] .wi-bar-n,
+[data-theme="dark"] .wi-year,
+[data-theme="dark"] .cd-rows .cd-row .cd-bar b,
+[data-theme="dark"] .card-widget #welcome-info b center {
+  opacity: 1 !important;
+}
