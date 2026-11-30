@@ -1221,3 +1221,18 @@ html[data-theme="dark"] #fps {
 #content-inner .cd-rows .cd-row .cd-bar b {
   color: #2f4f4f !important;
 }
+
+/* 2026-11-30：浅色资讯卡 KPI 数字/标签对比度 */
+[data-theme="light"] .wi-kpi-num,
+[data-theme="light"] .wi-time-v {
+  color: #17615b !important;
+}
+[data-theme="light"] .wi-kpi-label,
+[data-theme="light"] .wi-time-k,
+[data-theme="light"] .wi-visit-label {
+  color: #555555 !important;
+  opacity: 1 !important;
+}
+[data-theme="light"] .card-widget #welcome-info b center {
+  color: #555555 !important;
+}
