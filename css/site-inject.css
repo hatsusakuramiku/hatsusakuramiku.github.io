@@ -1146,3 +1146,25 @@ html[data-theme="dark"] #fps {
 #content-inner .cd-rows .cd-row .cd-bar em {
   color: #14504a;
 }
+
+/* 2026-11-29：深色模式下翻页/日历/磁贴的对比度 */
+[data-theme="dark"] #content-inner .pagination .page-number,
+[data-theme="dark"] #content-inner .pagination .extend {
+  color: #c9d6e2;
+}
+[data-theme="dark"] #content-inner .cal-wrap .cal-lunar,
+[data-theme="dark"] #content-inner .cal-wrap .cal-extra-term,
+[data-theme="dark"] #content-inner .cal-wrap .cal-extra-sun .cal-rise,
+[data-theme="dark"] #content-inner .cal-wrap .cal-extra-sun .cal-set,
+[data-theme="dark"] #content-inner .cd .cd-date {
+  color: #c9c9c9;
+}
+[data-theme="dark"] #content-inner .cd-rows .cd-row .cd-bar em {
+  color: #eafffb;
+}
+[data-theme="dark"] #content-inner #catalog_magnet .magnet_link {
+  color: #dddddd;
+}
+[data-theme="dark"] #content-inner #catalog_magnet .magnet_link_more {
+  color: #bbbbbb;
+}
