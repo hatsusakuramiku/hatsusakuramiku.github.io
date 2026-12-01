@@ -1,0 +1,686 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><div id="myscoll"></div><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计 | 初樱小站</title><meta name="keywords" content="学习"><meta name="author" content="Hatsusakuramiku"><meta name="copyright" content="Hatsusakuramiku"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="均匀加密在局部奇性面前是浪费——凹角处的解是 r^0.5，加密一万倍误差只降一百倍。自适应换个思路：用已算出的数值解反推误差分布，只在该加密的地方加密。SOLVE-ESTIMATE-MARK-REFINE 四步循环，核心是估计子的可靠性与有效性。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计">
+<meta property="og:url" content="https://hsmk.mikufans.date/posts/46c11ddf.html">
+<meta property="og:site_name" content="初樱小站">
+<meta property="og:description" content="均匀加密在局部奇性面前是浪费——凹角处的解是 r^0.5，加密一万倍误差只降一百倍。自适应换个思路：用已算出的数值解反推误差分布，只在该加密的地方加密。SOLVE-ESTIMATE-MARK-REFINE 四步循环，核心是估计子的可靠性与有效性。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aws.mikufans.date/hexo/img/background/105903003_p0.webp">
+<meta property="article:published_time" content="2026-12-01T04:11:58.000Z">
+<meta property="article:modified_time" content="2026-12-01T04:11:58.000Z">
+<meta property="article:author" content="Hatsusakuramiku">
+<meta property="article:tag" content="学习">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aws.mikufans.date/hexo/img/background/105903003_p0.webp"><link rel="shortcut icon" href="/"><link rel="canonical" href="https://hsmk.mikufans.date/posts/46c11ddf"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//events.vercount.one"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://registry.npmmirror.com/@fortawesome/fontawesome-free/6.0.0/files/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: true
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.js',
+      css: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-01 12:11:58'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="preconnect" href="https://registry.npmmirror.com"><link rel="preconnect" href="https://registry.npmmirror.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/lxgw-wenkai-subset.woff2" crossorigin><link rel="dns-prefetch" href="https://at.alicdn.com"><link rel="stylesheet" href="/css/stats.css?v=20261005"><style id="themeColor"></style><style id="rightSide"></style><style id="transPercent"></style><style id="bgFilterParam"></style><span id="fps" aria-hidden="true"></span><style id="defineBg">:root{--default-bg:url(/img/background/100513742_p0.webp);--darkmode-bg:url(/img/background/100723659_p0.webp);--mobileday-bg:url(/img/background/100886812_p0.webp);--mobilenight-bg:url(/img/background/100891310_p0.webp);}</style><style id="menu_shadow"></style><style id="nav-display"></style><style id="aside-show"></style><style id="aside-pos"></style><link rel="stylesheet" href="/css/site-inject.css?v=20261015-fps4"><link rel="stylesheet" href="/css/navigation.css?v=20261011-nav3"><link rel="stylesheet" href="/css/mobile-drawer.css?v=20261008"><link rel="stylesheet" href="/css/avatar-glow.css?v=20261004q"><link rel="stylesheet" href="/css/timeline-archive.css?v=20261011d"><script defer src="/js/timeline-archive.js?v=20261011b"></script><link rel="stylesheet" href="/css/about-page.css?v=20261006"><script src="/js/inject/ping-route-boot.js"></script><script src="/js/inject/ping-route.js"></script><script src="/js/inject/beauty-boot.js?v=20261015-solid3"></script><script src="/js/inject/right-menu-state-boot.js"></script><script>window.fomalNightConfig=window.fomalNightConfig||{enabled:true,latLng:null,themeKey:'theme'}</script><script src="/js/inject/daynight-boot.js?v=20261014-nightboot2"></script><script src="/js/inject/typewriter.js?v=20261004b"></script><link rel="stylesheet" href="/css/typewriter.css?v=20261004"><link rel="stylesheet" href="/css/paperclip.css?v=20261005-mobile1"><link rel="stylesheet" href="/css/archive-page.css?v=20261018-scrollfix"><script defer src="/js/inject/archive-page.js?v=20261018-scrollfix"></script><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/font-awesome-animation.min.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/tag_plugins.css" media="defer" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/carousel-touch.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/animate.min.css" media="print" onload="this.media='screen'"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="初樱小站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hsmk.mikufans.date/#website","name":"初樱小站","url":"https://hsmk.mikufans.date/","description":"初樱小站：数学分析、高等代数、实变函数与泛函分析、复变函数、数学物理方程的学习笔记，从零讲清定义、证明与来龙去脉。","inLanguage":"zh-CN"},{"@type":"BlogPosting","@id":"https://hsmk.mikufans.date/posts/46c11ddf.html#article","headline":"第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计","description":"均匀加密在局部奇性面前是浪费——凹角处的解是 r^0.5，加密一万倍误差只降一百倍。自适应换个思路：用已算出的数值解反推误差分布，只在该加密的地方加密。SOLVE-ESTIMATE-MARK-REFINE 四步循环，核心是估计子的可靠性与有效性。","datePublished":"2026-12-01T04:11:58.000Z","dateModified":"2026-12-01T04:11:58.000Z","author":{"@type":"Person","name":"Hatsusakuramiku"},"publisher":{"@type":"Organization","name":"初樱小站","logo":{"@type":"ImageObject","url":"https://hsmk.mikufans.date/assets/avatar.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://hsmk.mikufans.date/posts/46c11ddf.html"},"inLanguage":"zh-CN","image":"https://aws.mikufans.date/hexo/img/background/105903003_p0.webp","articleSection":"微分方程数值解"}]}</script>
+</head><body><a class="skip-to-content" href="#content-inner">跳到正文</a><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><div class="loading-img"></div><div class="loading-image-dot"></div></div></div><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">151</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">初樱小站</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div><center id="name-container"><a id="page-name" href="javascript:scrollToTop()">PAGE_NAME</a></center><div id="nav-right"><a class="meihua faa-parent animated-hover" onclick="toggleWinbox()" title="美化设置-自定义你的风格" role="button" aria-label="美化设置" id="meihua-button"><svg class="faa-tada icon" style="height:26px;width:26px;fill:currentColor;position:relative;top:8px" aria-hidden="true"><use xlink:href="#icon-huahua"></use></svg></a><a class="sun_moon faa-parent animated-hover" onclick="switchNightMode()" title="浅色和深色模式转换" role="button" aria-label="浅色和深色模式转换" id="nightmode-button"><svg class="faa-tada" style="height:25px;width:25px;fill:currentColor;position:relative;top:7px" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon">       </use></svg></a><div id="toggle-menu"><a role="button" aria-label="打开菜单"><i class="fas fa-bars fa-fw"></i></a></div></div></div></nav><div id="post-info"><h1 class="post-title">第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><svg class="meta_icon post-meta-icon" style="width:30px;height:30px;position:relative;top:10px"><use xlink:href="#icon-rili"></use></svg><span class="post-meta-label">发表于 </span><time class="post-meta-date-created" datetime="2026-12-01T04:11:58.000Z" title="发表于 2026-12-01 12:11:58">2026-12-01</time><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-gengxin1"></use></svg><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T04:11:58.000Z" title="更新于 2026-12-01 12:11:58">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-biaoqian"></use></svg><a class="post-meta-categories" href="/categories/%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3/">微分方程数值解</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:8px"><use xlink:href="#icon-charuword"></use></svg><span class="post-meta-label">字数总计:</span><span class="word-count">3463</span><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:20px;height:20px;position:relative;top:5px"><use xlink:href="#icon-shizhong"></use></svg><span class="post-meta-label">阅读时长:</span><span>14分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:5px"><use xlink:href="#icon-eye"></use></svg><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv">—</span></span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><div class="note info flat"><p><strong>封面图片 PID：<a target="_blank" rel="noopener" href="https://www.pixiv.net/artworks/1628397182442">1628397182442</a></strong></p>
+</div>
+<blockquote>
+<p><strong>常微分与偏微分方程数值解 导航栏</strong></p>
+<ul>
+<li><a href="/posts/7efa69f2.html">系列总览与导航</a><br>
+第 1 章 常微分方程初值问题
+<ul>
+<li><a href="/posts/14feb38a.html">1.1 Euler 法与梯形格式</a></li>
+<li><a href="/posts/cbc69438.html">1.2 线性差分方程与 Gronwall 不等式</a></li>
+<li><a href="/posts/82dd98e6.html">1.3 线性多步法·数值积分法</a></li>
+<li><a href="/posts/c75acb8f.html">1.4 待定系数法与预估-校正</a></li>
+<li><a href="/posts/4ad11730.html">1.5 相容性、稳定性与收敛性</a></li>
+<li><a href="/posts/78335a04.html">1.6 Runge-Kutta 法与绝对稳定域</a></li>
+<li><a href="/posts/33531fc2.html">1.7 刚性方程、A 稳定性与外推法</a><br>
+第 2 章 椭圆型方程有限差分</li>
+<li><a href="/posts/47d47346.html">2.1 差分逼近与截断误差</a></li>
+<li><a href="/posts/350b9519.html">2.2 一维格式的三种推导</a></li>
+<li><a href="/posts/8ad7109.html">2.3 二维五点格式与边界处理</a></li>
+<li><a href="/posts/72985116.html">2.4 极值定理与敛速估计</a></li>
+<li><a href="/posts/83c88864.html">2.5 迭代解法</a></li>
+<li><a href="/posts/a065889e.html">2.6 预条件共轭梯度</a><br>
+第 3 章 抛物型方程有限差分</li>
+<li><a href="/posts/8025a61e.html">3.1 显隐格式与 Crank-Nicolson</a></li>
+<li><a href="/posts/ed87735.html">3.2 稳定性分析方法</a></li>
+<li><a href="/posts/2d011ca1.html">3.3 von Neumann 稳定性分析</a></li>
+<li><a href="/posts/20e31cca.html">3.4 变系数与分数步长法</a><br>
+第 4 章 双曲型方程有限差分</li>
+<li><a href="/posts/16f0f3a1.html">4.1 波动方程与 CFL 条件</a></li>
+<li><a href="/posts/98ba6ef4.html">4.2 隐格式与数值耗散</a></li>
+<li><a href="/posts/342abe6d.html">4.3 一阶双曲组与多波速</a></li>
+<li><a href="/posts/650c5483.html">4.4 迎风格式与守恒格式</a></li>
+<li><a href="/posts/55e77e62.html">4.5 Godunov 格式与 Riemann 求解器</a><br>
+第 5 章 变分方法与有限元</li>
+<li><a href="/posts/95e3eb71.html">5.1 变分原理</a></li>
+<li><a href="/posts/7534df31.html">5.2 一维 Sobolev 空间</a></li>
+<li><a href="/posts/1d9c706b.html">5.3 二维 Sobolev 空间</a></li>
+<li><a href="/posts/c8faeb8a.html">5.4 Ritz 法与 Galerkin 法</a></li>
+<li><a href="/posts/1aa83694.html">5.5 谱方法</a></li>
+<li><a href="/posts/91e8c26d.html">5.6 一维有限元的实现</a></li>
+<li><a href="/posts/f8869725.html">5.7 二维有限元</a></li>
+<li><a href="/posts/8b190dcc.html">5.8 多重网格：V-cycle 与 O(N)</a></li>
+<li>5.9 自适应网格与后验误差估计（本篇）</li>
+<li><a href="/posts/9d74243e.html">5.10 自适应网格四十年（研究综述）</a><br>
+扩展篇（前沿文献）</li>
+<li><a href="/posts/c0d3ecf8.html">扩展一（详解）：质量集中单元的逐步构造</a></li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<h2 class="demoted-h1" id="center-p-一、基础：均匀加密的浪费-p-center"><center><p>一、基础：均匀加密的浪费</p></center></h2>
+<p>  前面所有格式都假设网格是均匀的。<strong>但真实问题的解往往&quot;局部难缠&quot;</strong>：</p>
+<ul>
+<li>区域有凹角 → 解在角点附近有奇性（$u\sim r^{\alpha}$）</li>
+<li>系数有跳跃（复合材料、多孔介质）→ 解在界面附近有折角</li>
+<li>源项集中在某处（点源、边界层）→ 解在该处剧烈变化</li>
+</ul>
+<p>  <strong>均匀加密会&quot;一刀切&quot;地把网格铺满全区域</strong>，而这些困难区域只占很小一部分。<strong>绝大部分计算量花在了已经很光滑的地方。</strong></p>
+<p>  以凹角为例：解在角点附近 $u\sim r^{0.5}$，用均匀网格时收敛率会被奇性拖到 $O(h^{0.5})$——<strong>加密一万倍，误差只降一百倍</strong>。</p>
+<p>  <strong>自适应网格（Adaptive Mesh Refinement, AMR）的思路是：只在误差大的地方加密。</strong></p>
+<div class="note info flat"><p><strong>这一节要回答的问题</strong></p>
+<p>  <strong>怎么知道哪里误差大？</strong> 精确解不知道，误差算不出来。</p>
+<p>  答案：<strong>后验误差估计</strong>——用已经算出的数值解本身，反推误差分布在哪儿。</p>
+</div>
+<h2 class="demoted-h1" id="center-p-二、标准：估计、标记、加密-p-center"><center><p>二、标准：估计、标记、加密</p></center></h2>
+<h2 id="center-p-AFEM-循环-p-center"><center><p>AFEM 循环</p></center></h2>
+<p>  整个方法是一个四步循环，简称 <strong>SOLVE–ESTIMATE–MARK–REFINE</strong>：</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">循环：</span><br><span class="line">  SOLVE    在当前网格上解有限元方程</span><br><span class="line">  ESTIMATE 对每个单元算误差指标 η_K</span><br><span class="line">  <span class="selector-tag">MARK</span>     挑出需要加密的那些单元</span><br><span class="line">  REFINE   把挑中的单元细分，得到新网格</span><br></pre></td></tr></table></figure>
+<p>  <strong>注意没有&quot;STOP&quot;步骤</strong>——终止条件是误差足够小或资源用完，与循环本身无关。</p>
+<h2 id="center-p-后验误差估计-p-center"><center><p>后验误差估计</p></center></h2>
+<p>  最经典的是<strong>残差型</strong>估计子。它的出发点是有限元解的&quot;两个缺陷&quot;：</p>
+<p><strong>缺陷一：方程在单元内部不成立。</strong> 弱形式只在&quot;乘上试验函数并积分&quot;的意义下成立，逐点则不然。残差是</p>
+<p>$$r_{K}=f+\Delta u_{h}\qquad(\text{在单元 }K\text{ 内部})$$</p>
+<p>  对分片线性元，$\Delta u_{h}=0$，所以 $r_K=f$。</p>
+<p><strong>缺陷二：法向导数在单元边界不连续。</strong> 真正的解是光滑的，而 $u_h$ 跨过边界时斜率会跳：</p>
+<p>$$j_{E}=\left[\nabla u_{h}\cdot\vec n\right]_{E}$$</p>
+<p>  把两者按&quot;对偶论证&quot;的权重组合起来，得到单元估计子</p>
+<p>$$\eta_{K}^{2}=h_{K}^{2}\Vert r_{K}\Vert_{L^{2}(K)}^{2}+\frac{1}{2}\sum_{E\subset\partial K}h_{E}\Vert j_{E}\Vert_{L^{2}(E)}^{2}$$</p>
+<p>  <strong>为什么是这些权重</strong>：它们恰好是&quot;残差在单元尺度上被格林函数放大&quot;之后的量级。这个推导是 1978 年 Babuška 与 Rheinboldt 的工作。</p>
+<h2 id="center-p-可靠性、有效性-p-center"><center><p>可靠性、有效性</p></center></h2>
+<p>  估计子要有用，必须满足两个不等式：</p>
+<p>$$\text{可靠性：}\quad c_{1}\eta\ \le\ \Vert e\Vert,\qquad\qquad \text{有效性：}\quad \Vert e\Vert\ \le\ c_{2}\eta$$</p>
+<p>  <strong>左边（可靠性）</strong>：误差不会比估计子大太多——<strong>估计子大就真的有问题。</strong></p>
+<p>  <strong>右边（有效性）</strong>：估计子也不会过分高估——<strong>估计子不会被&quot;假警报&quot;撑爆。</strong></p>
+<p>  两个常数 $c_1,c_2$ 必须与网格尺寸无关，否则估计子就没法用来控制精度了。</p>
+<h2 id="center-p-标记策略-p-center"><center><p>标记策略</p></center></h2>
+<p>  算出 $\eta_K$ 之后，怎么挑？三种常见做法：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>规则</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>最大值</strong></td>
+<td>只加密 $\eta$ 最大的那个</td>
+<td>太慢，进展龟速</td>
+</tr>
+<tr>
+<td><strong>阈值</strong></td>
+<td>加密 $\eta_K&gt;\theta\max\eta$ 的</td>
+<td>简单，但阈值难定</td>
+</tr>
+<tr>
+<td><strong>Dörfler（bulk）</strong></td>
+<td>加密一个最小子集，使其 $\eta$ 之和 $\ge\theta|\eta|$</td>
+<td><strong>理论可证收敛</strong></td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>Dörfler 标记是 1996 年的关键突破</strong>：它保证&quot;每次至少消灭掉固定比例的误差指标&quot;，而这正是收敛性证明的支点。</p>
+<p>  $\theta\in(0,1)$ 是参数：$\theta$ 小 → 每次只加密很少单元、迭代多；$\theta$ 大 → 每次加密很多、接近均匀。<strong>典型取 $\theta=0.5$。</strong></p>
+<h2 id="center-p-加密方式-p-center"><center><p>加密方式</p></center></h2>
+<p>  <strong>一维</strong>：把单元一分为二，最简单。</p>
+<p>  <strong>二维</strong>：有&quot;红绿细化&quot;（红：四等分；绿：二分）和&quot;最长边二分&quot;。<strong>关键约束是网格不能出现&quot;悬挂节点&quot;</strong>——否则分片线性的连续性就断了。</p>
+<p>  实践中最常用的是<strong>最长边二分</strong>（newest vertex bisection）：每次剖分最长边，并沿传播路径修补相邻单元。它的好处是&quot;形状正则&quot;——细长单元不会反复出现。</p>
+<h2 class="demoted-h1" id="center-p-三、深入：一次一维实测-p-center"><center><p>三、深入：一次一维实测</p></center></h2>
+<h2 id="center-p-问题-p-center"><center><p>问题</p></center></h2>
+<p>$$-u''=f,\qquad u(0)=u(1)=0,\qquad f=\begin{cases}0,&amp;x&lt;0.5\\ 1,&amp;x\ge0.5\end{cases}$$</p>
+<p>  这不是&quot;源在 0.5 处的点源&quot;，而是一个<strong>阶跃</strong>。它的解 $u$ 是 $C^1$ 的，但 $u''$ 在 $0.5$ 处跳——<strong>误差就集中在那里。</strong></p>
+<h2 id="center-p-实测结果-p-center"><center><p>实测结果</p></center></h2>
+<p>  取 $\theta=0.5$，并加&quot;相邻单元尺寸比 ≤ 1.5&quot;的分级约束，跑 20 轮：</p>
+<table>
+<thead>
+<tr>
+<th>迭代</th>
+<th>单元数</th>
+<th>最小单元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>$1.25\times10^{-1}$</td>
+</tr>
+<tr>
+<td>4</td>
+<td>39</td>
+<td>$7.81\times10^{-3}$</td>
+</tr>
+<tr>
+<td>8</td>
+<td>258</td>
+<td>$4.88\times10^{-4}$</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1738</td>
+<td>$3.05\times10^{-5}$</td>
+</tr>
+<tr>
+<td>16</td>
+<td>11304</td>
+<td>$1.91\times10^{-6}$</td>
+</tr>
+<tr>
+<td>20</td>
+<td>68026</td>
+<td>$1.19\times10^{-7}$</td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>每 4 轮，单元数涨约 6.5 倍，最小单元缩小约 16 倍</strong>——即最小单元按 $2^{-4}$ 递减，而单元数按约 $6.5$ 倍增长。</p>
+<p>  <strong>关键是分布</strong>：约 $5%$ 的单元落在 $[0.45,0.55]$ 这一小段里，其余按几何分级向两侧展开。<strong>这就是&quot;分级网格&quot;（graded mesh）的样子</strong>——靠近奇点处单元密集，远处迅速变粗。</p>
+<div class="note warning flat"><p><strong>一个必须讲清的实现细节：分级约束</strong></p>
+<p>  如果只按 Dörfler 标记、不做任何约束，会把奇点处的单元无限二分下去，直到<strong>单元长度小于机器精度</strong>（实测降到 $10^{-10}$，相邻节点重合）。</p>
+<p>  <strong>这叫网格退化</strong>。真实实现必须加约束：<strong>相邻单元尺寸之比有上界</strong>（通常取 2 或 1.5），并把违反约束的邻居也标记上。</p>
+<p>  <strong>加约束之后</strong>，细化就自然形成&quot;几何分级&quot;——这正是理论上最优的分布。</p>
+<p>  <strong>这条经验在二维更重要</strong>：不加约束会长出&quot;针状单元&quot;，条件数暴涨，解都解不准。</p>
+</div>
+<h2 id="center-p-估计子的两种失效-p-center"><center><p>估计子的两种失效</p></center></h2>
+<p>  <strong>失效一：数据振荡（data oscillation）。</strong> 若 $f$ 在单元内剧烈变化而 $u_h$ 完全跟不上，残差项 $h^2\Vert f\Vert^2$ 会很大，但它并不能通过加密被真正&quot;消掉&quot;——<strong>因为加密之后 $f$ 在小单元上仍然一样剧烈。</strong></p>
+<p>  这正是 Morin–Nochetto–Siebert（2000）引入&quot;数据振荡量&quot; $\operatorname{osc}$ 的原因：收敛性证明要求 $\operatorname{osc}\to0$，或者把 $\operatorname{osc}$ 从估计子里扣掉。</p>
+<p>  <strong>失效二：污染（pollution）。</strong> 局部误差可以传播到远处，估计子却只看局部。椭圆问题影响衰减快，还不算严重；<strong>对流占优问题里就非常严重</strong>，必须用对偶加权残差（DWR）。</p>
+<h2 class="demoted-h1" id="center-p-四、拓展：估计子的家族-p-center"><center><p>四、拓展：估计子的家族</p></center></h2>
+<h2 id="center-p-三类估计子-p-center"><center><p>三类估计子</p></center></h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>代表</th>
+<th>思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>残差型</strong></td>
+<td>Babuška–Rheinboldt 1978</td>
+<td>直接算方程残差 + 通量跳跃</td>
+</tr>
+<tr>
+<td><strong>恢复型</strong></td>
+<td>Zienkiewicz–Zhu 1987</td>
+<td>把梯度做 $L^2$ 投影&quot;恢复&quot;出更准的梯度，二者之差即误差</td>
+</tr>
+<tr>
+<td><strong>对偶加权（DWR）</strong></td>
+<td>Becker–Rannacher 2001</td>
+<td>对<strong>目标泛函</strong>（如某点位移、某条边界的通量）加权</td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>它们的适用场景不同</strong>：</p>
+<ul>
+<li>要控制<strong>整体能量误差</strong> → 残差型最直接</li>
+<li>工程上要&quot;看起来光滑的应力场&quot; → 恢复型（ZZ）便宜有效</li>
+<li>只关心<strong>某个输出量</strong>（比如升力、最大应力）→ DWR，它能把网格只加密在&quot;影响该输出量&quot;的地方</li>
+</ul>
+<p>  <strong>DWR 的思想很妙</strong>：解一个伴随（对偶）问题，用它作权重。<strong>目标泛函的误差 = 残差 × 对偶解的加权积分</strong>——于是&quot;哪里对结果影响大&quot;就有了定量答案。</p>
+<h2 id="center-p-代码：一维-AFEM-p-center"><center><p>代码：一维 AFEM</p></center></h2>
+<p>  下面是一维版本，包含估计、Dörfler 标记与分级约束。<strong>二维的核心逻辑完全一样</strong>，只是&quot;加密&quot;换成最长边二分。</p>
+<div class="tabs" id="afem-1d"><ul class="nav-tabs"><li class="tab active"><button type="button" data-href="#afem-1d-1">🐍 Python</button></li><li class="tab"><button type="button" data-href="#afem-1d-2">🔷 MATLAB</button></li></ul><div class="tab-contents"><div class="tab-item-content active" id="afem-1d-1"><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">solve_p1</span>(<span class="params">nodes, f</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;三对角 Thomas 算法解 -u&#x27;&#x27;=f，u(0)=u(1)=0&quot;&quot;&quot;</span></span><br><span class="line">    N = <span class="built_in">len</span>(nodes); h = np.diff(nodes)</span><br><span class="line">    a = np.zeros(N); b = np.zeros(N); c = np.zeros(N); d = np.zeros(N)</span><br><span class="line">    <span class="keyword">for</span> e <span class="keyword">in</span> <span class="built_in">range</span>(N - <span class="number">1</span>):</span><br><span class="line">        hh = h[e]; fv = f(<span class="number">0.5</span>*(nodes[e] + nodes[e+<span class="number">1</span>]))</span><br><span class="line">        b[e] += <span class="number">1</span>/hh; c[e] -= <span class="number">1</span>/hh; d[e] += fv*hh/<span class="number">2</span></span><br><span class="line">        a[e+<span class="number">1</span>] -= <span class="number">1</span>/hh; b[e+<span class="number">1</span>] += <span class="number">1</span>/hh; d[e+<span class="number">1</span>] += fv*hh/<span class="number">2</span></span><br><span class="line">    b[<span class="number">0</span>] = <span class="number">1.0</span>; c[<span class="number">0</span>] = <span class="number">0.0</span>; d[<span class="number">0</span>] = <span class="number">0.0</span></span><br><span class="line">    a[-<span class="number">1</span>] = <span class="number">0.0</span>; b[-<span class="number">1</span>] = <span class="number">1.0</span>; d[-<span class="number">1</span>] = <span class="number">0.0</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, N):</span><br><span class="line">        m = a[i]/b[i-<span class="number">1</span>]</span><br><span class="line">        b[i] -= m*c[i-<span class="number">1</span>]; d[i] -= m*d[i-<span class="number">1</span>]</span><br><span class="line">    x = np.zeros(N); x[-<span class="number">1</span>] = d[-<span class="number">1</span>]/b[-<span class="number">1</span>]</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(N-<span class="number">2</span>, -<span class="number">1</span>, -<span class="number">1</span>):</span><br><span class="line">        x[i] = (d[i] - c[i]*x[i+<span class="number">1</span>]) / b[i]</span><br><span class="line">    <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">estimator</span>(<span class="params">nodes, uh, f</span>):</span><br><span class="line">    N = <span class="built_in">len</span>(nodes); h = np.diff(nodes); eta = np.zeros(N-<span class="number">1</span>)</span><br><span class="line">    <span class="keyword">for</span> e <span class="keyword">in</span> <span class="built_in">range</span>(N-<span class="number">1</span>):</span><br><span class="line">        fv = f(<span class="number">0.5</span>*(nodes[e] + nodes[e+<span class="number">1</span>]))</span><br><span class="line">        eta[e] = (h[e]*<span class="built_in">abs</span>(fv))**<span class="number">2</span>            <span class="comment"># 单元残差</span></span><br><span class="line">    s = np.diff(uh)/h                          <span class="comment"># 单元上的导数</span></span><br><span class="line">    j = np.zeros(N)</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, N-<span class="number">1</span>):</span><br><span class="line">        j[i] = <span class="built_in">abs</span>(s[i] - s[i-<span class="number">1</span>])              <span class="comment"># 节点通量跳跃</span></span><br><span class="line">    <span class="keyword">for</span> e <span class="keyword">in</span> <span class="built_in">range</span>(N-<span class="number">1</span>):</span><br><span class="line">        eta[e] += <span class="number">0.5</span>*h[e]*(j[e]**<span class="number">2</span> + j[e+<span class="number">1</span>]**<span class="number">2</span>)</span><br><span class="line">    <span class="keyword">return</span> np.sqrt(eta)</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">mark</span>(<span class="params">eta, theta=<span class="number">0.5</span></span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;Dörfler 标记&quot;&quot;&quot;</span></span><br><span class="line">    target = theta*eta.<span class="built_in">sum</span>()</span><br><span class="line">    idx = np.argsort(eta)[::-<span class="number">1</span>]</span><br><span class="line">    m = np.zeros(<span class="built_in">len</span>(eta), <span class="built_in">bool</span>); acc = <span class="number">0.0</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> idx:</span><br><span class="line">        m[i] = <span class="literal">True</span>; acc += eta[i]</span><br><span class="line">        <span class="keyword">if</span> acc &gt;= target:</span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line">    <span class="keyword">return</span> m</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">grade</span>(<span class="params">m, nodes, ratio=<span class="number">1.5</span></span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;相邻单元尺寸比不超过 ratio&quot;&quot;&quot;</span></span><br><span class="line">    h = np.diff(nodes); m = m.copy(); changed = <span class="literal">True</span></span><br><span class="line">    <span class="keyword">while</span> changed:</span><br><span class="line">        changed = <span class="literal">False</span></span><br><span class="line">        <span class="keyword">for</span> e <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(h)-<span class="number">1</span>):</span><br><span class="line">            <span class="keyword">if</span> h[e+<span class="number">1</span>] &gt; ratio*h[e] <span class="keyword">and</span> <span class="keyword">not</span> m[e]:</span><br><span class="line">                m[e] = <span class="literal">True</span>; changed = <span class="literal">True</span></span><br><span class="line">            <span class="keyword">if</span> h[e] &gt; ratio*h[e+<span class="number">1</span>] <span class="keyword">and</span> <span class="keyword">not</span> m[e+<span class="number">1</span>]:</span><br><span class="line">                m[e+<span class="number">1</span>] = <span class="literal">True</span>; changed = <span class="literal">True</span></span><br><span class="line">    <span class="keyword">return</span> m</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">refine</span>(<span class="params">nodes, m</span>):</span><br><span class="line">    new = []</span><br><span class="line">    <span class="keyword">for</span> e <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(nodes)-<span class="number">1</span>):</span><br><span class="line">        new.append(nodes[e])</span><br><span class="line">        <span class="keyword">if</span> m[e]:</span><br><span class="line">            new.append(<span class="number">0.5</span>*(nodes[e] + nodes[e+<span class="number">1</span>]))</span><br><span class="line">    new.append(nodes[-<span class="number">1</span>])</span><br><span class="line">    <span class="keyword">return</span> np.array(new)</span><br><span class="line"></span><br><span class="line">f = <span class="keyword">lambda</span> x: <span class="number">1.0</span> <span class="keyword">if</span> x &gt;= <span class="number">0.5</span> <span class="keyword">else</span> <span class="number">0.0</span></span><br><span class="line">nodes = np.linspace(<span class="number">0</span>, <span class="number">1</span>, <span class="number">9</span>)</span><br><span class="line"><span class="keyword">for</span> k <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">20</span>):</span><br><span class="line">    uh = solve_p1(nodes, f)</span><br><span class="line">    eta = estimator(nodes, uh, f)</span><br><span class="line">    nodes = refine(nodes, grade(mark(eta), nodes))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;单元数 =&#x27;</span>, <span class="built_in">len</span>(nodes)-<span class="number">1</span>, <span class="string">&#x27; 最小单元 =&#x27;</span>, np.diff(nodes).<span class="built_in">min</span>())</span><br></pre></td></tr></table></figure><button type="button" class="tab-to-top" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div><div class="tab-item-content" id="afem-1d-2"><figure class="highlight matlab"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">function</span> <span class="params">[nodes, uh]</span> = <span class="title">afem_1d</span><span class="params">(niter)</span></span></span><br><span class="line">    f = @(x) <span class="number">1.0</span>*(x &gt;= <span class="number">0.5</span>);</span><br><span class="line">    nodes = <span class="built_in">linspace</span>(<span class="number">0</span>, <span class="number">1</span>, <span class="number">9</span>)&#x27;;</span><br><span class="line">    <span class="keyword">for</span> k = <span class="number">1</span>:niter</span><br><span class="line">        uh = solve_p1(nodes, f);</span><br><span class="line">        eta = estimator(nodes, uh, f);</span><br><span class="line">        m = mark(eta, <span class="number">0.5</span>);</span><br><span class="line">        m = grade(m, nodes, <span class="number">1.5</span>);</span><br><span class="line">        nodes = refine(nodes, m);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">uh</span> = <span class="title">solve_p1</span><span class="params">(nodes, f)</span></span></span><br><span class="line">    N = <span class="built_in">numel</span>(nodes); h = diff(nodes);</span><br><span class="line">    A = spdiags([<span class="number">-1.</span>/h, [<span class="number">0</span>; <span class="number">1.</span>/h(<span class="number">1</span>:<span class="keyword">end</span><span class="number">-1</span>)+<span class="number">1.</span>/h(<span class="number">2</span>:<span class="keyword">end</span>); <span class="number">0</span>], <span class="number">-1.</span>/h], <span class="number">-1</span>:<span class="number">1</span>, N, N);</span><br><span class="line">    b = <span class="built_in">zeros</span>(N, <span class="number">1</span>);</span><br><span class="line">    <span class="keyword">for</span> e = <span class="number">1</span>:N<span class="number">-1</span></span><br><span class="line">        fv = f(<span class="number">0.5</span>*(nodes(e)+nodes(e+<span class="number">1</span>)))*h(e)/<span class="number">2</span>;</span><br><span class="line">        b(e) = b(e) + fv; b(e+<span class="number">1</span>) = b(e+<span class="number">1</span>) + fv;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    A(<span class="number">1</span>,:) = <span class="number">0</span>; A(<span class="number">1</span>,<span class="number">1</span>) = <span class="number">1</span>; b(<span class="number">1</span>) = <span class="number">0</span>;</span><br><span class="line">    A(N,:) = <span class="number">0</span>; A(N,N) = <span class="number">1</span>; b(N) = <span class="number">0</span>;</span><br><span class="line">    uh = A \ b;</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">eta</span> = <span class="title">estimator</span><span class="params">(nodes, uh, f)</span></span></span><br><span class="line">    N = <span class="built_in">numel</span>(nodes); h = diff(nodes); eta = <span class="built_in">zeros</span>(N<span class="number">-1</span>, <span class="number">1</span>);</span><br><span class="line">    <span class="keyword">for</span> e = <span class="number">1</span>:N<span class="number">-1</span></span><br><span class="line">        eta(e) = (h(e)*<span class="built_in">abs</span>(f(<span class="number">0.5</span>*(nodes(e)+nodes(e+<span class="number">1</span>)))))^<span class="number">2</span>;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    s = diff(uh)./h; <span class="built_in">j</span> = <span class="built_in">zeros</span>(N, <span class="number">1</span>);</span><br><span class="line">    <span class="keyword">for</span> <span class="built_in">i</span> = <span class="number">2</span>:N<span class="number">-1</span></span><br><span class="line">        <span class="built_in">j</span>(<span class="built_in">i</span>) = <span class="built_in">abs</span>(s(<span class="built_in">i</span>) - s(<span class="built_in">i</span><span class="number">-1</span>));</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">for</span> e = <span class="number">1</span>:N<span class="number">-1</span></span><br><span class="line">        eta(e) = eta(e) + <span class="number">0.5</span>*h(e)*(<span class="built_in">j</span>(e)^<span class="number">2</span> + <span class="built_in">j</span>(e+<span class="number">1</span>)^<span class="number">2</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    eta = <span class="built_in">sqrt</span>(eta);</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">m</span> = <span class="title">mark</span><span class="params">(eta, theta)</span></span></span><br><span class="line">    target = theta*sum(eta); [~, idx] = <span class="built_in">sort</span>(eta, <span class="string">&#x27;descend&#x27;</span>);</span><br><span class="line">    m = <span class="built_in">false</span>(<span class="built_in">size</span>(eta)); acc = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> <span class="built_in">i</span> = idx&#x27;</span><br><span class="line">        m(<span class="built_in">i</span>) = <span class="built_in">true</span>; acc = acc + eta(<span class="built_in">i</span>);</span><br><span class="line">        <span class="keyword">if</span> acc &gt;= target, <span class="keyword">break</span>; <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">m</span> = <span class="title">grade</span><span class="params">(m, nodes, ratio)</span></span></span><br><span class="line">    h = diff(nodes); changed = <span class="built_in">true</span>;</span><br><span class="line">    <span class="keyword">while</span> changed</span><br><span class="line">        changed = <span class="built_in">false</span>;</span><br><span class="line">        <span class="keyword">for</span> e = <span class="number">1</span>:<span class="built_in">numel</span>(h)<span class="number">-1</span></span><br><span class="line">            <span class="keyword">if</span> h(e+<span class="number">1</span>) &gt; ratio*h(e) &amp;&amp; ~m(e), m(e) = <span class="built_in">true</span>; changed = <span class="built_in">true</span>; <span class="keyword">end</span></span><br><span class="line">            <span class="keyword">if</span> h(e) &gt; ratio*h(e+<span class="number">1</span>) &amp;&amp; ~m(e+<span class="number">1</span>), m(e+<span class="number">1</span>) = <span class="built_in">true</span>; changed = <span class="built_in">true</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">nodes</span> = <span class="title">refine</span><span class="params">(nodes, m)</span></span></span><br><span class="line">    new = nodes(<span class="number">1</span>);</span><br><span class="line">    <span class="keyword">for</span> e = <span class="number">1</span>:<span class="built_in">numel</span>(nodes)<span class="number">-1</span></span><br><span class="line">        <span class="keyword">if</span> m(e), new(<span class="keyword">end</span>+<span class="number">1</span>) = <span class="number">0.5</span>*(nodes(e)+nodes(e+<span class="number">1</span>)); <span class="keyword">end</span></span><br><span class="line">        new(<span class="keyword">end</span>+<span class="number">1</span>) = nodes(e+<span class="number">1</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    nodes = new(:);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure><button type="button" class="tab-to-top" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div></div></div>
+<p>  <strong>运行结果</strong>：20 轮后 68026 个单元，最小单元 $1.19\times10^{-7}$，约 5% 的单元集中在 $[0.45,0.55]$。</p>
+<h2 class="demoted-h1" id="center-p-小结-p-center"><center><p>小结</p></center></h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>动机</strong></td>
+<td>均匀加密在局部奇性面前效率极低</td>
+</tr>
+<tr>
+<td><strong>AFEM 循环</strong></td>
+<td>SOLVE → ESTIMATE → MARK → REFINE</td>
+</tr>
+<tr>
+<td><strong>残差估计子</strong></td>
+<td>$\eta_K^2=h_K^2\Vert f+\Delta u_h\Vert^2+\frac12\sum h_E\Vert[\nabla u_h\cdot n]\Vert^2$</td>
+</tr>
+<tr>
+<td><strong>可靠性/有效性</strong></td>
+<td>$c_1\eta\le\Vert e\Vert\le c_2\eta$，常数与网格无关</td>
+</tr>
+<tr>
+<td><strong>Dörfler 标记</strong></td>
+<td>取最小子集使 $\eta$ 之和占比 $\ge\theta$</td>
+</tr>
+<tr>
+<td><strong>分级约束</strong></td>
+<td>相邻单元尺寸比有上界，否则网格退化</td>
+</tr>
+<tr>
+<td><strong>失效情形</strong></td>
+<td>数据振荡、污染效应</td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>下一节</strong>：自适应方法从 1978 年走到今天，经历了哪些转折？现在的研究前沿在哪里？</p>
+</article><div class="post-copyright"><div class="post-copyright__title"><span class="post-copyright-info"><h>第 5 章 变分方法与有限元（九）：自适应网格与后验误差估计</h></span></div><div class="post-copyright__type"><span class="post-copyright-info"><a href="/posts/46c11ddf.html">/posts/46c11ddf.html</a></span></div><div class="post-copyright-m"><div class="post-copyright-m-info"><div class="post-copyright-a"><h>作者</h><div class="post-copyright-cc-info"><h>Hatsusakuramiku</h></div></div><div class="post-copyright-c"><h>发布于</h><div class="post-copyright-cc-info"><h>2026-12-01</h></div></div><div class="post-copyright-u"><h>更新于</h><div class="post-copyright-cc-info"><h>2026-12-01</h></div></div><div class="post-copyright-c"><h>许可协议</h><div class="post-copyright-cc-info"><a class="icon" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a><a rel="noopener" target="_blank" title="CC BY-NC-SA 4.0" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></div></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>学习</a></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/9d74243e.html"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/100886812_p0.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">第 5 章 变分方法与有限元（十）：自适应网格四十年——从误差估计到最优复杂度（研究综述）</div></div></a></div><div class="next-post pull-right"><a href="/posts/a065889e.html"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/104627387_p0.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">第 2 章 椭圆型方程有限差分（六）：预条件共轭梯度——Jacobi 为什么白给</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/posts/cfe53629.html" title="数学分析（系列总览）"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-13</div><div class="title">数学分析（系列总览）</div></div></a></div><div><a href="/posts/a4efc3f8.html" title="数学分析 1.1：实数完备性——一切从这条公理开始"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100723659_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.1：实数完备性——一切从这条公理开始</div></div></a></div><div><a href="/posts/ac14083c.html" title="数学分析 1.2：数列极限——ε-N 语言到底在说什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100886812_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.2：数列极限——ε-N 语言到底在说什么</div></div></a></div><div><a href="/posts/6fe04a7.html" title="数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100891310_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理</div></div></a></div><div><a href="/posts/3a8afdfc.html" title="数学分析 1.4：导数与微分——切线到底是什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p1.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.4：导数与微分——切线到底是什么</div></div></a></div><div><a href="/posts/2f0bf545.html" title="数学分析 1.5：中值定理——微分学的枢纽"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.5：中值定理——微分学的枢纽</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><svg class="meta_icon" style="width:22px;height:22px;position:relative;top:5px"><use xlink:href="#icon-mulu1"></use></svg><span style="font-weight:bold">目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%B8%80%E3%80%81%E5%9F%BA%E7%A1%80%EF%BC%9A%E5%9D%87%E5%8C%80%E5%8A%A0%E5%AF%86%E7%9A%84%E6%B5%AA%E8%B4%B9-p-center"><span class="toc-text">一、基础：均匀加密的浪费</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%BA%8C%E3%80%81%E6%A0%87%E5%87%86%EF%BC%9A%E4%BC%B0%E8%AE%A1%E3%80%81%E6%A0%87%E8%AE%B0%E3%80%81%E5%8A%A0%E5%AF%86-p-center"><span class="toc-text">二、标准：估计、标记、加密</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-AFEM-%E5%BE%AA%E7%8E%AF-p-center"><span class="toc-text">AFEM 循环</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%90%8E%E9%AA%8C%E8%AF%AF%E5%B7%AE%E4%BC%B0%E8%AE%A1-p-center"><span class="toc-text">后验误差估计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%8F%AF%E9%9D%A0%E6%80%A7%E3%80%81%E6%9C%89%E6%95%88%E6%80%A7-p-center"><span class="toc-text">可靠性、有效性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E6%A0%87%E8%AE%B0%E7%AD%96%E7%95%A5-p-center"><span class="toc-text">标记策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%8A%A0%E5%AF%86%E6%96%B9%E5%BC%8F-p-center"><span class="toc-text">加密方式</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%B8%89%E3%80%81%E6%B7%B1%E5%85%A5%EF%BC%9A%E4%B8%80%E6%AC%A1%E4%B8%80%E7%BB%B4%E5%AE%9E%E6%B5%8B-p-center"><span class="toc-text">三、深入：一次一维实测</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E9%97%AE%E9%A2%98-p-center"><span class="toc-text">问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%AE%9E%E6%B5%8B%E7%BB%93%E6%9E%9C-p-center"><span class="toc-text">实测结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%BC%B0%E8%AE%A1%E5%AD%90%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%A4%B1%E6%95%88-p-center"><span class="toc-text">估计子的两种失效</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%9B%9B%E3%80%81%E6%8B%93%E5%B1%95%EF%BC%9A%E4%BC%B0%E8%AE%A1%E5%AD%90%E7%9A%84%E5%AE%B6%E6%97%8F-p-center"><span class="toc-text">四、拓展：估计子的家族</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%B8%89%E7%B1%BB%E4%BC%B0%E8%AE%A1%E5%AD%90-p-center"><span class="toc-text">三类估计子</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%BB%A3%E7%A0%81%EF%BC%9A%E4%B8%80%E7%BB%B4-AFEM-p-center"><span class="toc-text">代码：一维 AFEM</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%B0%8F%E7%BB%93-p-center"><span class="toc-text">小结</span></a></li></ol></div></div></div></div></main><footer id="footer" style="background-color: transparent;"><div id="footer-wrap"><div id="ft"><div class="ft-item-1"><div class="t-top"><div class="t-t-l"><p class="ft-t t-l-t">格言🧬</p><div class="bg-ad"><div>再看看那个光点，它就在这里，这是家园，这是我们 —— 你所爱的每一个人，你认识的每一个人，你听说过的每一个人，曾经有过的每一个人，都在它上面度过他们的一生✨</div><div class="btn-xz-box"><a class="btn-xz" href="/box/astronomy/">点击开启星辰之旅</a></div></div></div><div class="t-t-r"><p class="ft-t t-l-t">猜你想看💡</p><ul class="ft-links"><li><a href="/archives/">开源指南</a><a href="/box/nav/">网址导航</a></li><li><a href="/social/link/">我的朋友</a></li><li><a href="/personal/about/">关于作者</a><a href="/archives/">文章归档</a></li><li><a href="/categories/">文章分类</a><a href="/tags/">文章标签</a></li><li><a href="/box/gallery/">我的画廊</a><a href="/site/time/">建设进程</a></li></ul></div></div></div><div class="ft-item-2"><p class="ft-t">推荐友链⌛</p><div class="ft-img-group"><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.com/" title="本站"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/" title="Hexo"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1036/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://butterfly.js.org/" title="Butterfly"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1039/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.org/" title="示例站点 A"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1044/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1015/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1016/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div></div></div></div><div class="copyright"><span><b>&copy;2022-2026</b></span><span><b>&nbsp;&nbsp;By Hatsusakuramiku</b></span></div><div id="workboard"></div><p id="ghbdages"><a class="github-badge" target="_blank" href="https://hexo.io/" style="margin-inline:5px" title="博客框架为Hexo_v6.3.0"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Frame-Hexo-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/jerryc127/hexo-theme-butterfly" style="margin-inline:5px" title="主题版本 Butterfly_v4.3.1"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Theme-Butterfly-6513df.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/fomalhaut1998/hexo-theme-Fomalhaut" style="margin-inline:5px" title="本站主题美化基于Fomalhaut🥝的开源项目‘hexo-theme-Fomalhaut’修改"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%F0%9F%A5%9DFomalhaut-hexo--theme--Fomalhaut-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://icp.gov.moe/?keyword=20226403" style="margin-inline:5px" title="本站已加入萌ICP豪华套餐，萌ICP备20226403号"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%E8%90%8CICP%E5%A4%87-20226403-ff69b4.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/" style="margin-inline:5px" title="本网站源码由Github提供存储仓库"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Source-GitHub-d021d6.svg" alt=""/></a><a class="github-badge" target="_blank" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" style="margin-inline:5px" title="本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Copyright-BY--NC--SA--4.0-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://vercel.com/" style="margin-inline:5px" title="本站采用多线部署，次线部署于Vercel"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Hosted-Vercel-brightgreen.svg" alt=""/></a></p></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><a class="icon-V hidden" onclick="switchNightMode()" title="浅色和深色模式转换"><svg width="25" height="25" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon"></use></svg></a><button class="share" type="button" title="右键模式" onclick="changeMouseMode()"><i class="fas fa-mouse"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog right_side"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button class="share" type="button" title="分享链接" onclick="share()"><i class="fas fa-share-nodes"></i></button><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i><span id="percent">0<span>%</span></span></button><button id="go-down" type="button" title="直达底部" onclick="btf.scrollToDest(document.body.scrollHeight, 500)"><i class="fas fa-arrow-down"></i></button></div></div><div class="js-pjax" id="rightMenu"><div class="rightMenu-group rightMenu-small"><a class="rightMenu-item" href="javascript:window.history.back();"><i class="fa fa-arrow-left"></i></a><a class="rightMenu-item" href="javascript:window.history.forward();"><i class="fa fa-arrow-right"></i></a><a class="rightMenu-item" href="javascript:window.location.reload();"><i class="fa fa-refresh"></i></a><a class="rightMenu-item" href="javascript:rmf.scrollToTop();"><i class="fa fa-arrow-up"></i></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-text"><a class="rightMenu-item" href="javascript:rmf.copySelect();"><i class="fa fa-copy"></i><span>复制</span></a><a class="rightMenu-item" href="javascript:window.open(&quot;https://www.baidu.com/s?wd=&quot;+window.getSelection().toString());window.location.reload();"><i class="fa fa-search"></i><span>百度搜索</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-too"><a class="rightMenu-item" href="javascript:window.open(window.getSelection().toString());window.location.reload();"><i class="fa fa-link"></i><span>转到链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-paste"><a class="rightMenu-item" href="javascript:rmf.paste()"><i class="fa fa-copy"></i><span>粘贴</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-post"><a class="rightMenu-item" href="#post-comment"><i class="fas fa-comment"></i><span>空降评论</span></a><a class="rightMenu-item" href="javascript:rmf.copyWordsLink()"><i class="fa fa-link"></i><span>复制本文地址</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-to"><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>新窗口打开</span></a><a class="rightMenu-item" id="menu-too" href="javascript:rmf.open()"><i class="fa fa-link"></i><span>转到链接</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-img"><a class="rightMenu-item" href="javascript:rmf.saveAs()"><i class="fa fa-download"></i><span>保存图片</span></a><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>在新窗口打开</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制图片链接</span></a></div><div class="rightMenu-group rightMenu-line"><a class="rightMenu-item" href="javascript:randomPost()"><i class="fa fa-paper-plane"></i><span>随便逛逛</span></a><a class="rightMenu-item" href="javascript:switchNightMode();"><i class="fa fa-moon"></i><span>昼夜切换</span></a><a class="rightMenu-item" href="/personal/about/"><i class="fa fa-info-circle"></i><span>关于博客</span></a><a class="rightMenu-item" href="javascript:toggleWinbox();"><i class="fas fa-cog"></i><span>美化设置</span></a><a class="rightMenu-item" href="javascript:rmf.fullScreen();"><i class="fas fa-expand"></i><span>切换全屏</span></a><a class="rightMenu-item" href="javascript:window.print();"><i class="fa-solid fa-print"></i><span>打印页面</span></a></div></div><div><script src="/js/utils.js?v=20261005-scroll1"></script><script src="/js/main.js?v=20261005-scroll1"></script><script src="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.umd.js"></script><script src="https://registry.npmmirror.com/instant.page/5.1.0/files/instantpage.js" type="module"></script><script src="https://registry.npmmirror.com/vanilla-lazyload/17.3.1/files/dist/lazyload.iife.min.js"></script><script async="async">var preloader = {
+  endLoading: () => {
+    document.body.style.overflow = 'auto';
+    document.getElementById('loading-box').classList.add("loaded")
+  },
+  initLoading: () => {
+    document.body.style.overflow = '';
+    document.getElementById('loading-box').classList.remove("loaded")
+
+  }
+}
+window.addEventListener('load',preloader.endLoading())
+setTimeout(function(){preloader.endLoading();}, 5000);
+document.getElementById('loading-box').addEventListener('click',()=> {preloader.endLoading()})</script><div class="js-pjax"><script>if (!window.MathJax) {
+  window.MathJax = {
+    __dshExtraMacrosInjected: true,
+    tex: {
+
+      inlineMath: [ ['$','$'], ["\\(","\\)"]],
+      tags: 'ams'
+    },
+    chtml: {
+      mtextFont: "'Times New Roman', Times, 'Nimbus Roman No9 L', 'Liberation Serif', 'Songti SC', 'Noto Serif SC', 'SimSun', serif",
+      scale: 1.2
+    },
+    options: {
+      renderActions: {
+        findScript: [10, doc => {
+          for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+            const display = !!node.type.match(/; *mode=display/)
+            const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+            const text = document.createTextNode('')
+            node.parentNode.replaceChild(text, node)
+            math.start = {node: text, delim: '', n: 0}
+            math.end = {node: text, delim: '', n: 0}
+            doc.math.push(math)
+          }
+        }, ''],
+        insertScript: [200, () => {
+          document.querySelectorAll('mjx-container:not\([display]\)').forEach(node => {
+            const target = node.parentNode
+            if (target.nodeName.toLowerCase() === 'li') {
+              target.parentNode.classList.add('has-jax')
+            } else {
+              target.classList.add('has-jax')
+            }
+          });
+        }, '', false]
+      }
+    }
+  }
+  
+  const script = document.createElement('script')
+  script.src = 'https://registry.npmmirror.com/mathjax/4/files/tex-mml-chtml.js'
+  script.id = 'MathJax-script'
+  script.async = true
+  document.head.appendChild(script)
+} else {
+  MathJax.startup.document.state(0)
+  MathJax.texReset()
+  MathJax.typeset()
+}</script></div><script src="/js/jquery.min.js"></script><script async src="https://registry.npmmirror.com/clipboard/2.0.10/files/dist/clipboard.min.js"></script><script defer src="/js/winbox.bundle.min.js"></script><script async src="https://at.alicdn.com/t/c/font_3586335_hsivh70x0fm.js"></script><script async src="https://at.alicdn.com/t/c/font_3636804_glcijzcpx7f.js"></script><script async src="https://at.alicdn.com/t/c/font_3612150_gkavascgf3n.js"></script><script async src="https://at.alicdn.com/t/c/font_5239918_ta23cg9gek.js"></script><canvas id="universe"></canvas><canvas id="snow"></canvas><script defer src="/js/notify.js"></script><script defer src="/js/lunar.js"></script><script defer src="/js/data/voyager1.js"></script><script defer src="/js/data/holidays.js"></script><script defer src="/js/modules/console-art.js"></script><script defer src="/js/modules/shell.js?v=20261011-stage3"></script><script defer src="/js/modules/effects.js?v=20261010-snow1"></script><script defer src="/js/modules/reading.js?v=20261015-fps2"></script><script defer src="/js/modules/nav.js?v=20261005-scroll1"></script><script defer src="/js/modules/cursor.js?v=20261015-fps2"></script><script defer src="/js/effects-lazy.js?v=20261130-lazy"></script><script defer src="/js/modules/footer-time.js?v=20261006"></script><script defer src="/js/modules/appearance-fonts.js?v=20261010-preview1"></script><script defer src="/js/modules/appearance-backgrounds.js?v=20261011-bgflash1"></script><script defer src="/js/modules/settings.js?v=20261015-custom1"></script><script defer src="/js/fomal.js"></script><script defer src="/js/wechat-qr.js"></script><script defer src="/js/festival.js"></script><script defer src="/js/author-status.js"></script><script defer src="/js/stats.js?v=20261005"></script><script defer src="/js/footer-music.js?v=20261005"></script><script defer src="/js/pjax-guard.js?v=20261005"></script><script src="/js/inject/scroll-gap-fix.js?v=20261011"></script><script src="/js/inject/webinfo-card.js"></script><script src="/js/inject/ft-ad-extra.js"></script><script src="/js/inject/pc-local-link.js"></script><script defer src="/js/inject/about-route-probe.js?v=20261006"></script><script>window.__APLAYER_ASSETS__ = {
+  css: 'https://registry.npmmirror.com/aplayer/1.10.1/files/dist/APlayer.min.css',
+  js: 'https://registry.npmmirror.com/aplayer/1.10.1/files/dist/APlayer.min.js',
+  meting: 'https://cdn.jsdelivr.net/npm/js-heo@1.0.12/metingjs/Meting.min.js'
+};</script><script defer src="/js/aplayer-lazy.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show","#web_bg",".js-pjax","body > title","#app","#tag-echarts","#posts-echart","#categories-echarts"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  ;['tocScrollFn', 'scrollCollect'].forEach(name => {
+    const handler = window[name]
+    if (!handler) return
+    window.removeEventListener('scroll', handler)
+    if (typeof handler.cancel === 'function') handler.cancel()
+    window[name] = null
+  })
+
+  typeof preloader === 'object' && preloader.initLoading()
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+
+  typeof preloader === 'object' && preloader.endLoading()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script async data-pjax src="//events.vercount.one/js"></script></div><!-- hexo injector body_end start --><script id="swiper-lazyload-fix">
+(function () {
+  if (window.__swiperLazyFix) return;
+  window.__swiperLazyFix = true;
+
+  function sync () {
+    try {
+      var inst = window.lazyLoadInstance;
+      if (inst && typeof inst.update === 'function') inst.update();
+    } catch (e) {}
+  }
+
+  function burst () {
+    [0, 120, 300, 700, 1500, 2600].forEach(function (d) { setTimeout(sync, d); });
+  }
+
+  // 1) 首次加载 + 站内 pjax 返回后：等异步的 data-pjax 脚本（swiper_init.js）跑完再补登记
+  document.addEventListener('pjax:complete', burst);
+  window.addEventListener('load', burst);
+  if (document.readyState !== 'loading') burst();
+  else document.addEventListener('DOMContentLoaded', burst);
+
+  // 2) Swiper 重建循环克隆时会增删 .blog-slider__wrp 的子节点（pjax 换页后容器会被替换，故持续重挂）
+  setTimeout(function watchWrp () {
+    var wrp = document.querySelector('.blog-slider__wrp');
+    if (wrp && wrp !== window.__swiperLazyWrp) {
+      try { if (window.__swiperLazyMo) window.__swiperLazyMo.disconnect(); } catch (e) {}
+      window.__swiperLazyWrp = wrp;
+      try {
+        window.__swiperLazyMo = new MutationObserver(function () {
+          clearTimeout(window.__swiperLazyTimer);
+          window.__swiperLazyTimer = setTimeout(sync, 100);
+        });
+        window.__swiperLazyMo.observe(wrp, { childList: true });
+      } catch (e) {}
+    }
+    setTimeout(watchWrp, 800);
+  }, 800);
+})();
+</script><script id="wow-pjax-rehook">
+(function () {
+  if (window.__wowPjaxRehook) return;
+  window.__wowPjaxRehook = true;
+
+  // 插件生成的加类脚本特征：调 classList.add 又写 data-wow-duration 的，就是它
+  function isWowInjector(code) {
+    return !!code && code.indexOf('classList.add') > -1 && code.indexOf('data-wow-duration') > -1;
+  }
+
+  // 把 .js-pjax 里哑火的加类脚本重放一遍（照抄 pjax.pug 的重放手法：换新节点才会执行）
+  function replayInjectors() {
+    var scripts = document.querySelectorAll('.js-pjax script');
+    for (var i = 0; i < scripts.length; i++) {
+      var old = scripts[i];
+      if (old.getAttribute('data-pjax') !== null) continue; // 主题自己会重放，别跑两遍
+      var code = old.text || old.textContent || old.innerHTML || '';
+      if (!isWowInjector(code)) continue;
+      var neu = document.createElement('script');
+      neu.setAttribute('data-wow-pjax-replay', '');
+      neu.appendChild(document.createTextNode(code));
+      old.parentNode.replaceChild(neu, old);
+    }
+  }
+
+  // wow 实例兜底 + 清理被 pjax 换掉的旧节点（否则 wow.boxes 会一直 accumulate）
+  function resyncBoxes() {
+    var wow = window.wow;
+    if (!wow && typeof window.WOW === 'function') {
+      // 等价于 node_modules/hexo-butterfly-wowjs/lib/wow_init.js
+      window.wow = new window.WOW({
+        boxClass: 'wow',
+        animateClass: 'animate__animated',
+        offset: 0,
+        mobile: false,
+        live: true
+      });
+      window.wow.init();
+      return;
+    }
+    if (!wow) return;
+    try {
+      if (wow.boxes && wow.boxes.length) {
+        wow.boxes = wow.boxes.filter(function (el) { return el && document.contains(el); });
+      }
+      // 关键一步：让 wow 自己把新插入的 .wow 卡片登记进 boxes（会顺手隐藏 + 置 scrolled）
+      if (typeof wow.doSync === 'function') {
+        wow.doSync(document.body);
+      } else if (wow.boxes && wow.applyStyle) {
+        // 老版本 wow.js 没有 doSync，手动补：从没被 wow 摸过的块（没有 inline visibility）收进来
+        var nodes = document.querySelectorAll('.wow');
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el.style.visibility) continue;
+          if (wow.all && wow.all.indexOf(el) > -1) continue;
+          wow.boxes.push(el);
+          if (wow.all) wow.all.push(el);
+          wow.applyStyle(el, true);
+        }
+        wow.scrolled = true;
+      }
+      // 再补一次 scroll 事件，保证 50ms 轮询这一拍立刻跑
+      window.dispatchEvent(new Event('scroll'));
+    } catch (e) {}
+  }
+
+  function run() {
+    try { replayInjectors(); } catch (e) {}
+    try { resyncBoxes(); } catch (e) {}
+  }
+
+  document.addEventListener('pjax:complete', function () {
+    // 主题的 pjax:complete 监听器（pjax.pug）先重放 script[data-pjax]（轮播/磁贴注入脚本在里面），
+    // 所以这里延后一拍，保证重放顺序在它之后；300ms 那次兜底给异步补内容的场景。
+    setTimeout(run, 0);
+    setTimeout(run, 300);
+  });
+
+  // 调试用：控制台里 window.__wowPjaxRehookNow() 可手动触发一次
+  window.__wowPjaxRehookNow = run;
+})();
+</script> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="/categories/%E7%AE%97%E6%B3%95/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🍡 算法学习笔记 (1)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item" style="visibility: hidden"></div><div class="magnet_item" style="visibility: hidden"></div><a class="magnet_link_more"  href="/categories/" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(33.333333333333336% - 5px);background: #e9e9e9;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: var(--text-bg-hover)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><div class="js-pjax"><script async="async">var arr = document.getElementsByClassName('recent-post-item');
+for(var i = 0;i<arr.length;i++){
+    arr[i].classList.add('wow');
+    arr[i].classList.add('animate__fadeIn');
+    arr[i].setAttribute('data-wow-duration', '700ms');
+    arr[i].setAttribute('data-wow-delay', '0');
+    arr[i].setAttribute('data-wow-offset', '0');
+    arr[i].setAttribute('data-wow-iteration', '1');
+  }</script><script async="async">var arr = document.getElementsByClassName('card-widget');
+for(var i = 0;i<arr.length;i++){
+    arr[i].classList.add('wow');
+    arr[i].classList.add('animate__fadeIn');
+    arr[i].setAttribute('data-wow-duration', '700ms');
+    arr[i].setAttribute('data-wow-delay', '0');
+    arr[i].setAttribute('data-wow-offset', '0');
+    arr[i].setAttribute('data-wow-iteration', '1');
+  }</script></div><script defer src="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/wow.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/wow_init.js"></script><!-- hexo injector body_end end --></body></html>
