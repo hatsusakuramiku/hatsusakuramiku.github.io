@@ -1,0 +1,615 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><div id="myscoll"></div><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏 | 初樱小站</title><meta name="keywords" content="学习"><meta name="author" content="Hatsusakuramiku"><meta name="copyright" content="Hatsusakuramiku"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="固定步长在真实问题里总是错的——按早期选会白算，按后期选会跨过剧烈变化区。好的求解器不问你步长取多少，只问你能容忍多大误差：同一组函数值算出两个阶，差就是误差估计。实测容差缩小一百万倍，步数只涨十倍。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏">
+<meta property="og:url" content="https://hsmk.mikufans.date/posts/ca1fab42.html">
+<meta property="og:site_name" content="初樱小站">
+<meta property="og:description" content="固定步长在真实问题里总是错的——按早期选会白算，按后期选会跨过剧烈变化区。好的求解器不问你步长取多少，只问你能容忍多大误差：同一组函数值算出两个阶，差就是误差估计。实测容差缩小一百万倍，步数只涨十倍。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp">
+<meta property="article:published_time" content="2026-12-02T12:08:18.000Z">
+<meta property="article:modified_time" content="2026-12-02T12:08:18.000Z">
+<meta property="article:author" content="Hatsusakuramiku">
+<meta property="article:tag" content="学习">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp"><link rel="shortcut icon" href="/"><link rel="canonical" href="https://hsmk.mikufans.date/posts/ca1fab42"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//events.vercount.one"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://registry.npmmirror.com/@fortawesome/fontawesome-free/6.0.0/files/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: true
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.js',
+      css: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-02 20:08:18'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="preconnect" href="https://registry.npmmirror.com"><link rel="preconnect" href="https://registry.npmmirror.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/lxgw-wenkai-subset.woff2" crossorigin><link rel="dns-prefetch" href="https://at.alicdn.com"><link rel="stylesheet" href="/css/stats.css?v=20261005"><style id="themeColor"></style><style id="rightSide"></style><style id="transPercent"></style><style id="bgFilterParam"></style><span id="fps" aria-hidden="true"></span><style id="defineBg">:root{--default-bg:url(/img/background/100513742_p0.webp);--darkmode-bg:url(/img/background/100723659_p0.webp);--mobileday-bg:url(/img/background/100886812_p0.webp);--mobilenight-bg:url(/img/background/100891310_p0.webp);}</style><style id="menu_shadow"></style><style id="nav-display"></style><style id="aside-show"></style><style id="aside-pos"></style><link rel="stylesheet" href="/css/site-inject.css?v=20261015-fps4"><link rel="stylesheet" href="/css/navigation.css?v=20261011-nav3"><link rel="stylesheet" href="/css/mobile-drawer.css?v=20261008"><link rel="stylesheet" href="/css/avatar-glow.css?v=20261004q"><link rel="stylesheet" href="/css/timeline-archive.css?v=20261011d"><script defer src="/js/timeline-archive.js?v=20261011b"></script><link rel="stylesheet" href="/css/about-page.css?v=20261006"><script src="/js/inject/ping-route-boot.js"></script><script src="/js/inject/ping-route.js"></script><script src="/js/inject/beauty-boot.js?v=20261015-solid3"></script><script src="/js/inject/right-menu-state-boot.js"></script><script>window.fomalNightConfig=window.fomalNightConfig||{enabled:true,latLng:null,themeKey:'theme'}</script><script src="/js/inject/daynight-boot.js?v=20261014-nightboot2"></script><script src="/js/inject/typewriter.js?v=20261004b"></script><link rel="stylesheet" href="/css/typewriter.css?v=20261004"><link rel="stylesheet" href="/css/paperclip.css?v=20261005-mobile1"><link rel="stylesheet" href="/css/archive-page.css?v=20261018-scrollfix"><script defer src="/js/inject/archive-page.js?v=20261018-scrollfix"></script><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/font-awesome-animation.min.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/tag_plugins.css" media="defer" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/carousel-touch.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/animate.min.css" media="print" onload="this.media='screen'"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="初樱小站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hsmk.mikufans.date/#website","name":"初樱小站","url":"https://hsmk.mikufans.date/","description":"初樱小站：数学分析、高等代数、实变函数与泛函分析、复变函数、数学物理方程的学习笔记，从零讲清定义、证明与来龙去脉。","inLanguage":"zh-CN"},{"@type":"BlogPosting","@id":"https://hsmk.mikufans.date/posts/ca1fab42.html#article","headline":"第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏","description":"固定步长在真实问题里总是错的——按早期选会白算，按后期选会跨过剧烈变化区。好的求解器不问你步长取多少，只问你能容忍多大误差：同一组函数值算出两个阶，差就是误差估计。实测容差缩小一百万倍，步数只涨十倍。","datePublished":"2026-12-02T12:08:18.000Z","dateModified":"2026-12-02T12:08:18.000Z","author":{"@type":"Person","name":"Hatsusakuramiku"},"publisher":{"@type":"Organization","name":"初樱小站","logo":{"@type":"ImageObject","url":"https://hsmk.mikufans.date/assets/avatar.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://hsmk.mikufans.date/posts/ca1fab42.html"},"inLanguage":"zh-CN","image":"https://aws.mikufans.date/hexo/img/background/102673006_p2.webp","articleSection":"微分方程数值解"}]}</script>
+</head><body><a class="skip-to-content" href="#content-inner">跳到正文</a><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><div class="loading-img"></div><div class="loading-image-dot"></div></div></div><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">156</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">初樱小站</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div><center id="name-container"><a id="page-name" href="javascript:scrollToTop()">PAGE_NAME</a></center><div id="nav-right"><a class="meihua faa-parent animated-hover" onclick="toggleWinbox()" title="美化设置-自定义你的风格" role="button" aria-label="美化设置" id="meihua-button"><svg class="faa-tada icon" style="height:26px;width:26px;fill:currentColor;position:relative;top:8px" aria-hidden="true"><use xlink:href="#icon-huahua"></use></svg></a><a class="sun_moon faa-parent animated-hover" onclick="switchNightMode()" title="浅色和深色模式转换" role="button" aria-label="浅色和深色模式转换" id="nightmode-button"><svg class="faa-tada" style="height:25px;width:25px;fill:currentColor;position:relative;top:7px" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon">       </use></svg></a><div id="toggle-menu"><a role="button" aria-label="打开菜单"><i class="fas fa-bars fa-fw"></i></a></div></div></div></nav><div id="post-info"><h1 class="post-title">第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><svg class="meta_icon post-meta-icon" style="width:30px;height:30px;position:relative;top:10px"><use xlink:href="#icon-rili"></use></svg><span class="post-meta-label">发表于 </span><time class="post-meta-date-created" datetime="2026-12-02T12:08:18.000Z" title="发表于 2026-12-02 20:08:18">2026-12-02</time><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-gengxin1"></use></svg><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-02T12:08:18.000Z" title="更新于 2026-12-02 20:08:18">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-biaoqian"></use></svg><a class="post-meta-categories" href="/categories/%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3/">微分方程数值解</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:8px"><use xlink:href="#icon-charuword"></use></svg><span class="post-meta-label">字数总计:</span><span class="word-count">2889</span><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:20px;height:20px;position:relative;top:5px"><use xlink:href="#icon-shizhong"></use></svg><span class="post-meta-label">阅读时长:</span><span>11分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:5px"><use xlink:href="#icon-eye"></use></svg><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv">—</span></span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><div class="note info flat"><p><strong>封面图片 PID：<a target="_blank" rel="noopener" href="https://www.pixiv.net/artworks/1628397182442">1628397182442</a></strong></p>
+</div>
+<blockquote>
+<p><strong>常微分与偏微分方程数值解 导航栏</strong></p>
+<ul>
+<li><a href="/posts/7efa69f2.html">系列总览与导航</a><br>
+第 1 章 常微分方程初值问题
+<ul>
+<li><a href="/posts/14feb38a.html">1.1 Euler 法与梯形格式</a></li>
+<li><a href="/posts/cbc69438.html">1.2 线性差分方程与 Gronwall 不等式</a></li>
+<li><a href="/posts/82dd98e6.html">1.3 线性多步法·数值积分法</a></li>
+<li><a href="/posts/c75acb8f.html">1.4 待定系数法与预估-校正</a></li>
+<li><a href="/posts/4ad11730.html">1.5 相容性、稳定性与收敛性</a></li>
+<li><a href="/posts/78335a04.html">1.6 Runge-Kutta 法与绝对稳定域</a></li>
+<li><a href="/posts/33531fc2.html">1.7 刚性方程、A 稳定性与外推法</a><br>
+第 2 章 椭圆型方程有限差分</li>
+<li><a href="/posts/47d47346.html">2.1 差分逼近与截断误差</a></li>
+<li><a href="/posts/350b9519.html">2.2 一维格式的三种推导</a></li>
+<li><a href="/posts/8ad7109.html">2.3 二维五点格式与边界处理</a></li>
+<li><a href="/posts/72985116.html">2.4 极值定理与敛速估计</a></li>
+<li><a href="/posts/83c88864.html">2.5 迭代解法</a></li>
+<li><a href="/posts/a065889e.html">2.6 预条件共轭梯度</a><br>
+第 3 章 抛物型方程有限差分</li>
+<li><a href="/posts/8025a61e.html">3.1 显隐格式与 Crank-Nicolson</a></li>
+<li><a href="/posts/ed87735.html">3.2 稳定性分析方法</a></li>
+<li><a href="/posts/2d011ca1.html">3.3 von Neumann 稳定性分析</a></li>
+<li><a href="/posts/20e31cca.html">3.4 变系数与分数步长法</a><br>
+第 4 章 双曲型方程有限差分</li>
+<li><a href="/posts/16f0f3a1.html">4.1 波动方程与 CFL 条件</a></li>
+<li><a href="/posts/98ba6ef4.html">4.2 隐格式与数值耗散</a></li>
+<li><a href="/posts/342abe6d.html">4.3 一阶双曲组与多波速</a></li>
+<li><a href="/posts/650c5483.html">4.4 迎风格式与守恒格式</a></li>
+<li><a href="/posts/55e77e62.html">4.5 Godunov 格式与 Riemann 求解器</a><br>
+第 5 章 变分方法与有限元</li>
+<li><a href="/posts/95e3eb71.html">5.1 变分原理</a></li>
+<li><a href="/posts/7534df31.html">5.2 一维 Sobolev 空间</a></li>
+<li><a href="/posts/1d9c706b.html">5.3 二维 Sobolev 空间</a></li>
+<li><a href="/posts/c8faeb8a.html">5.4 Ritz 法与 Galerkin 法</a></li>
+<li><a href="/posts/1aa83694.html">5.5 谱方法</a></li>
+<li><a href="/posts/91e8c26d.html">5.6 一维有限元的实现</a></li>
+<li><a href="/posts/f8869725.html">5.7 二维有限元</a></li>
+<li><a href="/posts/8b190dcc.html">5.8 多重网格：V-cycle 与 O(N)</a></li>
+<li><a href="/posts/46c11ddf.html">5.9 自适应网格与后验误差估计</a></li>
+<li><a href="/posts/9d74243e.html">5.10 自适应有限元五十年（研究综述）</a></li>
+<li><a href="/posts/c6e92c32.html">5.11 单纯形上的高精度求积与超大区域自适应</a><br>
+第 6 章 数值解的正确性验证</li>
+<li><a href="/posts/332c5e07.html">6.1 人工解方法与收敛阶</a></li>
+<li><a href="/posts/690d37fa.html">6.2 有限体积法：为什么通量比导数更根本</a></li>
+<li><a href="/posts/84c3276a.html">6.3 网格收敛指数：没有真解时怎么报误差</a></li>
+<li>6.4 自适应步长与嵌入式 Runge-Kutta（本篇）<br>
+扩展篇（前沿文献）</li>
+<li><a href="/posts/c0d3ecf8.html">扩展一（详解）：质量集中单元的逐步构造</a></li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<h2 class="demoted-h1" id="center-p-一、基础：固定步长为什么不够用-p-center"><center><p>一、基础：固定步长为什么不够用</p></center></h2>
+<p>  第 1 章讲的格式都是固定步长：$h$ 取定，走到底。<strong>但真实问题里，解的剧烈程度随时间变化。</strong></p>
+<p>  考虑 $y'=-2y$、$y(0)=1$，积分到 $t=5$。解从 $1$ 衰减到 $4.5\times10^{-5}$——<strong>下降了四个多数量级</strong>。</p>
+<p>  固定步长在这里有两个失败方式：</p>
+<ul>
+<li><strong>按早期选步长</strong>：初期解变化快，得取小步；到了后期解几乎不动，还是小步，<strong>白算</strong>。</li>
+<li><strong>按后期选步长</strong>：后期可以走大步，但<strong>初期会跨过剧烈变化的区域</strong>，误差爆炸。</li>
+</ul>
+<p>  自适应步长的想法很直接：<strong>每步估计一下误差，误差小就放大步长，误差大就缩小。</strong></p>
+<div class="note info flat"><p><strong>这一节要回答的问题</strong></p>
+<p>  误差怎么估计？没有真解，你怎么知道这一步走得好不好？</p>
+<p>  答案是<strong>嵌入式 Runge–Kutta</strong>：用同一组函数值，算出两个不同阶的解，两者之差就是误差估计。</p>
+</div>
+<h2 class="demoted-h1" id="center-p-二、标准：嵌入式对与步长控制-p-center"><center><p>二、标准：嵌入式对与步长控制</p></center></h2>
+<h2 id="center-p-一次计算，两个答案-p-center"><center><p>一次计算，两个答案</p></center></h2>
+<p>  一个 $s$ 级 Runge–Kutta 方法需要算 $s$ 次右端函数。<strong>如果巧妙选取系数，可以让 4 阶与 5 阶两个方法共用同一批函数值。</strong></p>
+<p>  最著名的是 <strong>Dormand–Prince 5(4)</strong>（就是 MATLAB <code>ode45</code> 与 SciPy <code>RK45</code> 用的那个）。它的 Butcher 表有 7 级，但<strong>前 6 级被两个方法共用</strong>，第 7 级用于 5 阶解。所以：</p>
+<ul>
+<li><strong>6 次函数求值</strong>，得到 4 阶解 $y_{4}$ 与 5 阶解 $y_{5}$</li>
+<li><strong>误差估计</strong>：$\text{err}=|y_{5}-y_{4}|$</li>
+</ul>
+<p>  <strong>这个估计为什么可信</strong>？因为两个解用的是同一批 $k_i$，它们之间的差正比于被丢掉的高阶项——<strong>它确实是局部误差的一个估计</strong>，而不是另算一遍的猜想。</p>
+<h2 id="center-p-步长怎么调-p-center"><center><p>步长怎么调</p></center></h2>
+<p>  若误差按 $h^{p+1}$ 缩放（$p$ 是较低阶方法的阶），要让下一步误差落在容差 $\text{tol}$ 内：</p>
+<p>$$h_{\text{new}}=h\cdot\theta\left(\frac{\text{tol}}{\text{err}}\right)^{1/(p+1)}$$</p>
+<p>  其中 $\theta\approx0.9$ 是<strong>安全因子</strong>——不让步长刚好卡在临界值上，留一点余量。</p>
+<p>  <strong>对 5(4) 对，$p=4$，指数是 $1/5=0.2$。</strong></p>
+<p>  <strong>这个指数很关键</strong>：误差对步长是 5 次方关系，所以步长只需按误差的 5 次根调整——<strong>这意味着容差改进一个数量级，步长只缩小约 1.6 倍</strong>。</p>
+<h2 id="center-p-接受还是拒绝-p-center"><center><p>接受还是拒绝</p></center></h2>
+<p>  算法每步做一次判断：</p>
+<ul>
+<li>$\text{err}\le\text{tol}$：接受这一步，用 $h_{\text{new}}$ 继续</li>
+<li>$\text{err}&gt;\text{tol}$：<strong>拒绝这一步</strong>，$y$ 与 $t$ 都不动，用缩小的 $h$ 重算</li>
+</ul>
+<p>  <strong>拒绝步不是失败，是设计的一部分。</strong> 它让算法能主动试探——估计偏大就退回重来。</p>
+<h2 class="demoted-h1" id="center-p-三、深入：一次实测-p-center"><center><p>三、深入：一次实测</p></center></h2>
+<h2 id="center-p-三个容差，三种代价-p-center"><center><p>三个容差，三种代价</p></center></h2>
+<p>  用 Dormand–Prince 5(4) 积分 $y'=-2y$ 到 $t=5$：</p>
+<table>
+<thead>
+<tr>
+<th>容差</th>
+<th>接受步数</th>
+<th>末端误差（对真值 $e^{-10}$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$10^{-3}$</td>
+<td>8</td>
+<td>$1.05\times10^{-4}$</td>
+</tr>
+<tr>
+<td>$10^{-6}$</td>
+<td>22</td>
+<td>$9.05\times10^{-8}$</td>
+</tr>
+<tr>
+<td>$10^{-9}$</td>
+<td>77</td>
+<td>$1.56\times10^{-10}$</td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>两条规律值得注意。</strong></p>
+<p>  <strong>其一，实际误差略小于容差。</strong> $10^{-3}$ 档的误差是 $1.05\times10^{-4}$，比容差小一个数量级；$10^{-6}$ 档是 $9.05\times10^{-8}$，小两个数量级。<strong>原因</strong>：容差控制的是<strong>每步的局部误差</strong>，而这里解在衰减，局部误差不会累积放大。</p>
+<p>  <strong>其二，步数增长远慢于精度提升。</strong> 容差缩小 $10^{6}$ 倍（$10^{-3}\to10^{-9}$），步数只从 8 增到 77——<strong>约 10 倍</strong>。这正是 5 次根的作用：$\sqrt[5]{10^{6}}\approx15.8$。</p>
+<h2 id="center-p-步长自己会找节奏-p-center"><center><p>步长自己会找节奏</p></center></h2>
+<p>  同一容差（$10^{-6}$）下，22 步里只拒绝了 1 步，步长从 $0.109$ 一路长到 $0.499$，前六步是</p>
+<p>$$0.1094,\ 0.1159,\ 0.1210,\ 0.1266,\ 0.1328,\ 0.1396$$</p>
+<p>  每次大约乘以 $1.06$——<strong>这是控制律在&quot;缓慢试探&quot;</strong>。因为解在指数衰减，局部误差随 $t$ 增大而变小，所以步长可以稳步增加，直到被上限 $\Delta t$ 卡住（这里上限来自总区间剩余长度）。</p>
+<p>  <strong>这就是自适应该有的样子</strong>：不需要你猜步长，算法自己找到节奏。</p>
+<h2 id="center-p-四个陷阱-p-center"><center><p>四个陷阱</p></center></h2>
+<p><strong>陷阱一：把 $\text{tol}$ 当成全局误差。</strong></p>
+<p>  容差控制的是<strong>每步局部误差</strong>。N 步之后，全局误差可能累积到 $N$ 倍的量级——虽然实际往往远小于此（因为误差有正负相消），但<strong>没有保证</strong>。</p>
+<p>  <strong>做法</strong>：真要全局精度，用伴随方法估误差，或者做收敛性研究（见 6.3 的 GCI）。</p>
+<p><strong>陷阱二：刚性问题里步长被稳定性卡死。</strong></p>
+<p>  显式 RK 的稳定域有限。对刚性方程（第 1 章 1.7 节），<strong>步长会被稳定性限制，而不是精度</strong>——此时你把容差放宽十倍，步数几乎不变。</p>
+<p>  <strong>判别方法</strong>：容差放宽 100 倍，若步数几乎不变，说明是稳定性在限制你，<strong>该换隐式方法</strong>。</p>
+<p><strong>陷阱三：误差估计在解不光滑时失效。</strong></p>
+<p>  嵌入式对的误差估计假设解在步内光滑。<strong>遇到间断、碰撞、事件触发</strong>，估计会严重偏小，步长会突然放大然后出错。</p>
+<p>  <strong>做法</strong>：用事件检测（event detection）在间断处强制截断步长。</p>
+<p><strong>陷阱四：只控制相对误差。</strong></p>
+<p>  解穿过零时，相对误差没有意义。<strong>标准做法是混合判据</strong>：</p>
+<p>$$\text{err}\le\text{atol}+\text{rtol}\cdot|y|$$</p>
+<h2 class="demoted-h1" id="center-p-四、拓展：刚性、隐式与事件-p-center"><center><p>四、拓展：刚性、隐式与事件</p></center></h2>
+<h2 id="center-p-刚性问题的出路-p-center"><center><p>刚性问题的出路</p></center></h2>
+<p>  显式 RK 在刚性问题上会被稳定性限制。<strong>隐式方法</strong>（Radau5、BDF、Rosenbrock）的稳定域覆盖左半平面，步长可以完全由精度决定。</p>
+<p>  <strong>代价</strong>：每步要解非线性方程组，需要 Newton 迭代与 Jacobian。<strong>这就是&quot;刚性&quot;的实质——用每步更贵的代价换取更少的步数。</strong></p>
+<p>  <strong>实用判据</strong>：若显式方法步数远超&quot;解的变化尺度所要求的步数&quot;，就换隐式。</p>
+<h2 id="center-p-事件检测-p-center"><center><p>事件检测</p></center></h2>
+<p>  实际仿真里常常要问&quot;什么时候发生某件事&quot;——落地、碰撞、开关切换。</p>
+<p>  <strong>做法</strong>：定义一个事件函数 $g(t,y)$，检测它过零；过零时用求根把步长截断到精确的事发时刻，然后重新初始化。</p>
+<p>  <strong>不用事件检测会发生什么</strong>：步长跨过事件点，解在事件后的行为完全错误，而且<strong>误差估计可能告诉你&quot;没问题&quot;</strong>。</p>
+<h2 id="center-p-代码-p-center"><center><p>代码</p></center></h2>
+<p>  下面是 Dormand–Prince 5(4) 的完整实现。<strong>注意 <code>b5</code>/<code>b4</code> 两组权重的差</strong>——误差估计就来自它们。</p>
+<div class="tabs" id="rk45"><ul class="nav-tabs"><li class="tab active"><button type="button" data-href="#rk45-1">🐍 Python</button></li><li class="tab"><button type="button" data-href="#rk45-2">🔷 MATLAB</button></li></ul><div class="tab-contents"><div class="tab-item-content active" id="rk45-1"><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">C = [<span class="number">0</span>, <span class="number">1</span>/<span class="number">5</span>, <span class="number">3</span>/<span class="number">10</span>, <span class="number">4</span>/<span class="number">5</span>, <span class="number">8</span>/<span class="number">9</span>, <span class="number">1</span>, <span class="number">1</span>]</span><br><span class="line">A = [[], [<span class="number">1</span>/<span class="number">5</span>], [<span class="number">3</span>/<span class="number">40</span>, <span class="number">9</span>/<span class="number">40</span>], [<span class="number">44</span>/<span class="number">45</span>, -<span class="number">56</span>/<span class="number">15</span>, <span class="number">32</span>/<span class="number">9</span>],</span><br><span class="line">     [<span class="number">19372</span>/<span class="number">6561</span>, -<span class="number">25360</span>/<span class="number">2187</span>, <span class="number">64448</span>/<span class="number">6561</span>, -<span class="number">212</span>/<span class="number">729</span>],</span><br><span class="line">     [<span class="number">9017</span>/<span class="number">3168</span>, -<span class="number">355</span>/<span class="number">33</span>, <span class="number">46732</span>/<span class="number">5247</span>, <span class="number">49</span>/<span class="number">176</span>, -<span class="number">5103</span>/<span class="number">18656</span>],</span><br><span class="line">     [<span class="number">35</span>/<span class="number">384</span>, <span class="number">0</span>, <span class="number">500</span>/<span class="number">1113</span>, <span class="number">125</span>/<span class="number">192</span>, -<span class="number">2187</span>/<span class="number">6784</span>, <span class="number">11</span>/<span class="number">84</span>]]</span><br><span class="line">B5 = [<span class="number">35</span>/<span class="number">384</span>, <span class="number">0</span>, <span class="number">500</span>/<span class="number">1113</span>, <span class="number">125</span>/<span class="number">192</span>, -<span class="number">2187</span>/<span class="number">6784</span>, <span class="number">11</span>/<span class="number">84</span>, <span class="number">0</span>]</span><br><span class="line">B4 = [<span class="number">5179</span>/<span class="number">57600</span>, <span class="number">0</span>, <span class="number">7571</span>/<span class="number">16695</span>, <span class="number">393</span>/<span class="number">640</span>,</span><br><span class="line">      -<span class="number">92097</span>/<span class="number">339200</span>, <span class="number">187</span>/<span class="number">2100</span>, <span class="number">1</span>/<span class="number">40</span>]</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">rk45</span>(<span class="params">f, t0, y0, T, tol=<span class="number">1e-6</span>, h0=<span class="number">0.5</span></span>):</span><br><span class="line">    t, y, h = t0, y0, h0</span><br><span class="line">    nacc = nrej = <span class="number">0</span></span><br><span class="line">    steps = []</span><br><span class="line">    <span class="keyword">while</span> t &lt; T - <span class="number">1e-15</span>:</span><br><span class="line">        h = <span class="built_in">min</span>(h, T - t)</span><br><span class="line">        k = [f(t, y)]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, <span class="number">7</span>):</span><br><span class="line">            yi = y + h*<span class="built_in">sum</span>(A[i][j]*k[j] <span class="keyword">for</span> j <span class="keyword">in</span> <span class="built_in">range</span>(i))</span><br><span class="line">            k.append(f(t + C[i]*h, yi))</span><br><span class="line">        y5 = y + h*<span class="built_in">sum</span>(B5[j]*k[j] <span class="keyword">for</span> j <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">7</span>))</span><br><span class="line">        y4 = y + h*<span class="built_in">sum</span>(B4[j]*k[j] <span class="keyword">for</span> j <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">7</span>))</span><br><span class="line">        err = <span class="built_in">max</span>(<span class="built_in">abs</span>(y5 - y4), <span class="number">1e-14</span>)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> err &lt;= tol:                        <span class="comment"># 接受</span></span><br><span class="line">            y, t = y5, t + h</span><br><span class="line">            nacc += <span class="number">1</span>; steps.append(h)</span><br><span class="line">        <span class="keyword">else</span>:                                 <span class="comment"># 拒绝，重算</span></span><br><span class="line">            nrej += <span class="number">1</span></span><br><span class="line">            <span class="keyword">if</span> h &lt; <span class="number">1e-12</span>: <span class="keyword">break</span></span><br><span class="line">        h *= <span class="built_in">min</span>(<span class="number">2.0</span>, <span class="built_in">max</span>(<span class="number">0.2</span>, <span class="number">0.9</span>*(tol/err)**<span class="number">0.2</span>))</span><br><span class="line">    <span class="keyword">return</span> y, nacc, nrej, steps</span><br><span class="line"></span><br><span class="line">f = <span class="keyword">lambda</span> t, y: -<span class="number">2.0</span>*y</span><br><span class="line"><span class="keyword">for</span> tol <span class="keyword">in</span> (<span class="number">1e-3</span>, <span class="number">1e-6</span>, <span class="number">1e-9</span>):</span><br><span class="line">    y, na, nr, st = rk45(f, <span class="number">0.0</span>, <span class="number">1.0</span>, <span class="number">5.0</span>, tol)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&#x27;tol=<span class="subst">&#123;tol:<span class="number">.0</span>e&#125;</span>: <span class="subst">&#123;na:3d&#125;</span> 步 (拒绝 <span class="subst">&#123;nr&#125;</span>), &#x27;</span></span><br><span class="line">          <span class="string">f&#x27;误差=<span class="subst">&#123;<span class="built_in">abs</span>(y - np.exp(-<span class="number">10</span>)):<span class="number">.2</span>e&#125;</span>&#x27;</span>)</span><br></pre></td></tr></table></figure><button type="button" class="tab-to-top" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div><div class="tab-item-content" id="rk45-2"><figure class="highlight matlab"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">function</span> <span class="params">[y, nacc, nrej]</span> = <span class="title">rk45_demo</span><span class="params">()</span></span></span><br><span class="line">    f = @(t, y) <span class="number">-2</span>*y;</span><br><span class="line">    tols = [<span class="number">1e-3</span> <span class="number">1e-6</span> <span class="number">1e-9</span>];</span><br><span class="line">    <span class="keyword">for</span> k = <span class="number">1</span>:<span class="built_in">numel</span>(tols)</span><br><span class="line">        [y, na, nr] = rk45_step(f, <span class="number">0</span>, <span class="number">1</span>, <span class="number">5</span>, tols(k), <span class="number">0.5</span>);</span><br><span class="line">        fprintf(<span class="string">&#x27;tol=%.0e: %3d 步 (拒绝 %d), 误差=%.2e\n&#x27;</span>, ...</span><br><span class="line">                tols(k), na, nr, <span class="built_in">abs</span>(y - <span class="built_in">exp</span>(<span class="number">-10</span>)));</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="params">[y, nacc, nrej]</span> = <span class="title">rk45_step</span><span class="params">(f, t0, y0, T, tol, h0)</span></span></span><br><span class="line">    C  = [<span class="number">0</span> <span class="number">1</span>/<span class="number">5</span> <span class="number">3</span>/<span class="number">10</span> <span class="number">4</span>/<span class="number">5</span> <span class="number">8</span>/<span class="number">9</span> <span class="number">1</span> <span class="number">1</span>];</span><br><span class="line">    A  = &#123;[], <span class="number">1</span>/<span class="number">5</span>, [<span class="number">3</span>/<span class="number">40</span> <span class="number">9</span>/<span class="number">40</span>], [<span class="number">44</span>/<span class="number">45</span> <span class="number">-56</span>/<span class="number">15</span> <span class="number">32</span>/<span class="number">9</span>], ...</span><br><span class="line">          [<span class="number">19372</span>/<span class="number">6561</span> <span class="number">-25360</span>/<span class="number">2187</span> <span class="number">64448</span>/<span class="number">6561</span> <span class="number">-212</span>/<span class="number">729</span>], ...</span><br><span class="line">          [<span class="number">9017</span>/<span class="number">3168</span> <span class="number">-355</span>/<span class="number">33</span> <span class="number">46732</span>/<span class="number">5247</span> <span class="number">49</span>/<span class="number">176</span> <span class="number">-5103</span>/<span class="number">18656</span>], ...</span><br><span class="line">          [<span class="number">35</span>/<span class="number">384</span> <span class="number">0</span> <span class="number">500</span>/<span class="number">1113</span> <span class="number">125</span>/<span class="number">192</span> <span class="number">-2187</span>/<span class="number">6784</span> <span class="number">11</span>/<span class="number">84</span>]&#125;;</span><br><span class="line">    B5 = [<span class="number">35</span>/<span class="number">384</span> <span class="number">0</span> <span class="number">500</span>/<span class="number">1113</span> <span class="number">125</span>/<span class="number">192</span> <span class="number">-2187</span>/<span class="number">6784</span> <span class="number">11</span>/<span class="number">84</span> <span class="number">0</span>];</span><br><span class="line">    B4 = [<span class="number">5179</span>/<span class="number">57600</span> <span class="number">0</span> <span class="number">7571</span>/<span class="number">16695</span> <span class="number">393</span>/<span class="number">640</span> <span class="number">-92097</span>/<span class="number">339200</span> <span class="number">187</span>/<span class="number">2100</span> <span class="number">1</span>/<span class="number">40</span>];</span><br><span class="line"></span><br><span class="line">    t = t0; y = y0; h = h0; nacc = <span class="number">0</span>; nrej = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> t &lt; T - <span class="number">1e-15</span></span><br><span class="line">        h = <span class="built_in">min</span>(h, T - t);</span><br><span class="line">        k = <span class="built_in">zeros</span>(<span class="number">1</span>, <span class="number">7</span>); k(<span class="number">1</span>) = f(t, y);</span><br><span class="line">        <span class="keyword">for</span> <span class="built_in">i</span> = <span class="number">2</span>:<span class="number">7</span></span><br><span class="line">            yi = y + h*sum(A&#123;<span class="built_in">i</span>&#125; .* k(<span class="number">1</span>:<span class="built_in">i</span><span class="number">-1</span>));</span><br><span class="line">            k(<span class="built_in">i</span>) = f(t + C(<span class="built_in">i</span>)*h, yi);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">        y5 = y + h*sum(B5 .* k);</span><br><span class="line">        y4 = y + h*sum(B4 .* k);</span><br><span class="line">        err = <span class="built_in">max</span>(<span class="built_in">abs</span>(y5 - y4), <span class="number">1e-14</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> err &lt;= tol</span><br><span class="line">            y = y5; t = t + h; nacc = nacc + <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            nrej = nrej + <span class="number">1</span>;</span><br><span class="line">            <span class="keyword">if</span> h &lt; <span class="number">1e-12</span>, <span class="keyword">break</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">        h = h * <span class="built_in">min</span>(<span class="number">2.0</span>, <span class="built_in">max</span>(<span class="number">0.2</span>, <span class="number">0.9</span>*(tol/err)^<span class="number">0.2</span>));</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure><button type="button" class="tab-to-top" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div></div></div>
+<p>  <strong>运行结果</strong>：容差 $10^{-3}/10^{-6}/10^{-9}$ 分别用 8/22/77 步，误差 $1.05\times10^{-4}$、$9.05\times10^{-8}$、$1.56\times10^{-10}$。</p>
+<h2 class="demoted-h1" id="center-p-小结-p-center"><center><p>小结</p></center></h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>嵌入式对</strong></td>
+<td>共用函数值算两个阶，差即误差估计</td>
+</tr>
+<tr>
+<td><strong>Dormand–Prince 5(4)</strong></td>
+<td>6 次求值，<code>ode45</code> 用的就是它</td>
+</tr>
+<tr>
+<td><strong>步长律</strong></td>
+<td>$h_{\text{new}}=h\cdot0.9(\text{tol}/\text{err})^{1/5}$</td>
+</tr>
+<tr>
+<td><strong>实测</strong></td>
+<td>容差缩小 $10^{6}$ 倍，步数只涨约 10 倍</td>
+</tr>
+<tr>
+<td><strong>陷阱</strong></td>
+<td>容差≠全局误差；刚性时被稳定性卡死；间断处估计失效；零附近相对误差无意义</td>
+</tr>
+</tbody>
+</table>
+<p>  <strong>一句话</strong>：好的 ODE 求解器不问你步长取多少，它只问你能容忍多大误差。</p>
+</article><div class="post-copyright"><div class="post-copyright__title"><span class="post-copyright-info"><h>第 6 章 数值解的正确性验证（四）：自适应步长与嵌入式 Runge-Kutta——求解器怎么自己找节奏</h></span></div><div class="post-copyright__type"><span class="post-copyright-info"><a href="/posts/ca1fab42.html">/posts/ca1fab42.html</a></span></div><div class="post-copyright-m"><div class="post-copyright-m-info"><div class="post-copyright-a"><h>作者</h><div class="post-copyright-cc-info"><h>Hatsusakuramiku</h></div></div><div class="post-copyright-c"><h>发布于</h><div class="post-copyright-cc-info"><h>2026-12-02</h></div></div><div class="post-copyright-u"><h>更新于</h><div class="post-copyright-cc-info"><h>2026-12-02</h></div></div><div class="post-copyright-c"><h>许可协议</h><div class="post-copyright-cc-info"><a class="icon" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a><a rel="noopener" target="_blank" title="CC BY-NC-SA 4.0" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></div></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>学习</a></div></div><nav class="pagination-post" id="pagination"><div class="next-post pull-full"><a href="/posts/c6e92c32.html"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/105903003_p0.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">第 5 章 变分方法与有限元（十一）：单纯形高精度求积与超大区域自适应（研究论文）</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/posts/cfe53629.html" title="数学分析（系列总览）"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-13</div><div class="title">数学分析（系列总览）</div></div></a></div><div><a href="/posts/a4efc3f8.html" title="数学分析 1.1：实数完备性——一切从这条公理开始"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100723659_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.1：实数完备性——一切从这条公理开始</div></div></a></div><div><a href="/posts/ac14083c.html" title="数学分析 1.2：数列极限——ε-N 语言到底在说什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100886812_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.2：数列极限——ε-N 语言到底在说什么</div></div></a></div><div><a href="/posts/6fe04a7.html" title="数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100891310_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理</div></div></a></div><div><a href="/posts/3a8afdfc.html" title="数学分析 1.4：导数与微分——切线到底是什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p1.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.4：导数与微分——切线到底是什么</div></div></a></div><div><a href="/posts/2f0bf545.html" title="数学分析 1.5：中值定理——微分学的枢纽"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.5：中值定理——微分学的枢纽</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><svg class="meta_icon" style="width:22px;height:22px;position:relative;top:5px"><use xlink:href="#icon-mulu1"></use></svg><span style="font-weight:bold">目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%B8%80%E3%80%81%E5%9F%BA%E7%A1%80%EF%BC%9A%E5%9B%BA%E5%AE%9A%E6%AD%A5%E9%95%BF%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%A4%9F%E7%94%A8-p-center"><span class="toc-text">一、基础：固定步长为什么不够用</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%BA%8C%E3%80%81%E6%A0%87%E5%87%86%EF%BC%9A%E5%B5%8C%E5%85%A5%E5%BC%8F%E5%AF%B9%E4%B8%8E%E6%AD%A5%E9%95%BF%E6%8E%A7%E5%88%B6-p-center"><span class="toc-text">二、标准：嵌入式对与步长控制</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%B8%80%E6%AC%A1%E8%AE%A1%E7%AE%97%EF%BC%8C%E4%B8%A4%E4%B8%AA%E7%AD%94%E6%A1%88-p-center"><span class="toc-text">一次计算，两个答案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E6%AD%A5%E9%95%BF%E6%80%8E%E4%B9%88%E8%B0%83-p-center"><span class="toc-text">步长怎么调</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E6%8E%A5%E5%8F%97%E8%BF%98%E6%98%AF%E6%8B%92%E7%BB%9D-p-center"><span class="toc-text">接受还是拒绝</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E4%B8%89%E3%80%81%E6%B7%B1%E5%85%A5%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%AE%9E%E6%B5%8B-p-center"><span class="toc-text">三、深入：一次实测</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%B8%89%E4%B8%AA%E5%AE%B9%E5%B7%AE%EF%BC%8C%E4%B8%89%E7%A7%8D%E4%BB%A3%E4%BB%B7-p-center"><span class="toc-text">三个容差，三种代价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E6%AD%A5%E9%95%BF%E8%87%AA%E5%B7%B1%E4%BC%9A%E6%89%BE%E8%8A%82%E5%A5%8F-p-center"><span class="toc-text">步长自己会找节奏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%9B%9B%E4%B8%AA%E9%99%B7%E9%98%B1-p-center"><span class="toc-text">四个陷阱</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%9B%9B%E3%80%81%E6%8B%93%E5%B1%95%EF%BC%9A%E5%88%9A%E6%80%A7%E3%80%81%E9%9A%90%E5%BC%8F%E4%B8%8E%E4%BA%8B%E4%BB%B6-p-center"><span class="toc-text">四、拓展：刚性、隐式与事件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E5%88%9A%E6%80%A7%E9%97%AE%E9%A2%98%E7%9A%84%E5%87%BA%E8%B7%AF-p-center"><span class="toc-text">刚性问题的出路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%BA%8B%E4%BB%B6%E6%A3%80%E6%B5%8B-p-center"><span class="toc-text">事件检测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-%E4%BB%A3%E7%A0%81-p-center"><span class="toc-text">代码</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%B0%8F%E7%BB%93-p-center"><span class="toc-text">小结</span></a></li></ol></div></div></div></div></main><footer id="footer" style="background-color: transparent;"><div id="footer-wrap"><div id="ft"><div class="ft-item-1"><div class="t-top"><div class="t-t-l"><p class="ft-t t-l-t">格言🧬</p><div class="bg-ad"><div>再看看那个光点，它就在这里，这是家园，这是我们 —— 你所爱的每一个人，你认识的每一个人，你听说过的每一个人，曾经有过的每一个人，都在它上面度过他们的一生✨</div><div class="btn-xz-box"><a class="btn-xz" href="/box/astronomy/">点击开启星辰之旅</a></div></div></div><div class="t-t-r"><p class="ft-t t-l-t">猜你想看💡</p><ul class="ft-links"><li><a href="/archives/">开源指南</a><a href="/box/nav/">网址导航</a></li><li><a href="/social/link/">我的朋友</a></li><li><a href="/personal/about/">关于作者</a><a href="/archives/">文章归档</a></li><li><a href="/categories/">文章分类</a><a href="/tags/">文章标签</a></li><li><a href="/box/gallery/">我的画廊</a><a href="/site/time/">建设进程</a></li></ul></div></div></div><div class="ft-item-2"><p class="ft-t">推荐友链⌛</p><div class="ft-img-group"><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.com/" title="本站"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/" title="Hexo"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1036/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://butterfly.js.org/" title="Butterfly"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1039/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.org/" title="示例站点 A"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1044/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1015/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1016/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div></div></div></div><div class="copyright"><span><b>&copy;2022-2026</b></span><span><b>&nbsp;&nbsp;By Hatsusakuramiku</b></span></div><div id="workboard"></div><p id="ghbdages"><a class="github-badge" target="_blank" href="https://hexo.io/" style="margin-inline:5px" title="博客框架为Hexo_v6.3.0"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Frame-Hexo-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/jerryc127/hexo-theme-butterfly" style="margin-inline:5px" title="主题版本 Butterfly_v4.3.1"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Theme-Butterfly-6513df.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/fomalhaut1998/hexo-theme-Fomalhaut" style="margin-inline:5px" title="本站主题美化基于Fomalhaut🥝的开源项目‘hexo-theme-Fomalhaut’修改"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%F0%9F%A5%9DFomalhaut-hexo--theme--Fomalhaut-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://icp.gov.moe/?keyword=20226403" style="margin-inline:5px" title="本站已加入萌ICP豪华套餐，萌ICP备20226403号"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%E8%90%8CICP%E5%A4%87-20226403-ff69b4.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/" style="margin-inline:5px" title="本网站源码由Github提供存储仓库"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Source-GitHub-d021d6.svg" alt=""/></a><a class="github-badge" target="_blank" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" style="margin-inline:5px" title="本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Copyright-BY--NC--SA--4.0-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://vercel.com/" style="margin-inline:5px" title="本站采用多线部署，次线部署于Vercel"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Hosted-Vercel-brightgreen.svg" alt=""/></a></p></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><a class="icon-V hidden" onclick="switchNightMode()" title="浅色和深色模式转换"><svg width="25" height="25" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon"></use></svg></a><button class="share" type="button" title="右键模式" onclick="changeMouseMode()"><i class="fas fa-mouse"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog right_side"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button class="share" type="button" title="分享链接" onclick="share()"><i class="fas fa-share-nodes"></i></button><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i><span id="percent">0<span>%</span></span></button><button id="go-down" type="button" title="直达底部" onclick="btf.scrollToDest(document.body.scrollHeight, 500)"><i class="fas fa-arrow-down"></i></button></div></div><div class="js-pjax" id="rightMenu"><div class="rightMenu-group rightMenu-small"><a class="rightMenu-item" href="javascript:window.history.back();"><i class="fa fa-arrow-left"></i></a><a class="rightMenu-item" href="javascript:window.history.forward();"><i class="fa fa-arrow-right"></i></a><a class="rightMenu-item" href="javascript:window.location.reload();"><i class="fa fa-refresh"></i></a><a class="rightMenu-item" href="javascript:rmf.scrollToTop();"><i class="fa fa-arrow-up"></i></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-text"><a class="rightMenu-item" href="javascript:rmf.copySelect();"><i class="fa fa-copy"></i><span>复制</span></a><a class="rightMenu-item" href="javascript:window.open(&quot;https://www.baidu.com/s?wd=&quot;+window.getSelection().toString());window.location.reload();"><i class="fa fa-search"></i><span>百度搜索</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-too"><a class="rightMenu-item" href="javascript:window.open(window.getSelection().toString());window.location.reload();"><i class="fa fa-link"></i><span>转到链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-paste"><a class="rightMenu-item" href="javascript:rmf.paste()"><i class="fa fa-copy"></i><span>粘贴</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-post"><a class="rightMenu-item" href="#post-comment"><i class="fas fa-comment"></i><span>空降评论</span></a><a class="rightMenu-item" href="javascript:rmf.copyWordsLink()"><i class="fa fa-link"></i><span>复制本文地址</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-to"><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>新窗口打开</span></a><a class="rightMenu-item" id="menu-too" href="javascript:rmf.open()"><i class="fa fa-link"></i><span>转到链接</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-img"><a class="rightMenu-item" href="javascript:rmf.saveAs()"><i class="fa fa-download"></i><span>保存图片</span></a><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>在新窗口打开</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制图片链接</span></a></div><div class="rightMenu-group rightMenu-line"><a class="rightMenu-item" href="javascript:randomPost()"><i class="fa fa-paper-plane"></i><span>随便逛逛</span></a><a class="rightMenu-item" href="javascript:switchNightMode();"><i class="fa fa-moon"></i><span>昼夜切换</span></a><a class="rightMenu-item" href="/personal/about/"><i class="fa fa-info-circle"></i><span>关于博客</span></a><a class="rightMenu-item" href="javascript:toggleWinbox();"><i class="fas fa-cog"></i><span>美化设置</span></a><a class="rightMenu-item" href="javascript:rmf.fullScreen();"><i class="fas fa-expand"></i><span>切换全屏</span></a><a class="rightMenu-item" href="javascript:window.print();"><i class="fa-solid fa-print"></i><span>打印页面</span></a></div></div><div><script src="/js/utils.js?v=20261005-scroll1"></script><script src="/js/main.js?v=20261005-scroll1"></script><script src="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.umd.js"></script><script src="https://registry.npmmirror.com/instant.page/5.1.0/files/instantpage.js" type="module"></script><script src="https://registry.npmmirror.com/vanilla-lazyload/17.3.1/files/dist/lazyload.iife.min.js"></script><script async="async">var preloader = {
+  endLoading: () => {
+    document.body.style.overflow = 'auto';
+    document.getElementById('loading-box').classList.add("loaded")
+  },
+  initLoading: () => {
+    document.body.style.overflow = '';
+    document.getElementById('loading-box').classList.remove("loaded")
+
+  }
+}
+window.addEventListener('load',preloader.endLoading())
+setTimeout(function(){preloader.endLoading();}, 5000);
+document.getElementById('loading-box').addEventListener('click',()=> {preloader.endLoading()})</script><div class="js-pjax"><script>if (!window.MathJax) {
+  window.MathJax = {
+    __dshExtraMacrosInjected: true,
+    tex: {
+
+      inlineMath: [ ['$','$'], ["\\(","\\)"]],
+      tags: 'ams'
+    },
+    chtml: {
+      mtextFont: "'Times New Roman', Times, 'Nimbus Roman No9 L', 'Liberation Serif', 'Songti SC', 'Noto Serif SC', 'SimSun', serif",
+      scale: 1.2
+    },
+    options: {
+      renderActions: {
+        findScript: [10, doc => {
+          for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+            const display = !!node.type.match(/; *mode=display/)
+            const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+            const text = document.createTextNode('')
+            node.parentNode.replaceChild(text, node)
+            math.start = {node: text, delim: '', n: 0}
+            math.end = {node: text, delim: '', n: 0}
+            doc.math.push(math)
+          }
+        }, ''],
+        insertScript: [200, () => {
+          document.querySelectorAll('mjx-container:not\([display]\)').forEach(node => {
+            const target = node.parentNode
+            if (target.nodeName.toLowerCase() === 'li') {
+              target.parentNode.classList.add('has-jax')
+            } else {
+              target.classList.add('has-jax')
+            }
+          });
+        }, '', false]
+      }
+    }
+  }
+  
+  const script = document.createElement('script')
+  script.src = 'https://registry.npmmirror.com/mathjax/4/files/tex-mml-chtml.js'
+  script.id = 'MathJax-script'
+  script.async = true
+  document.head.appendChild(script)
+} else {
+  MathJax.startup.document.state(0)
+  MathJax.texReset()
+  MathJax.typeset()
+}</script></div><script src="/js/jquery.min.js"></script><script async src="https://registry.npmmirror.com/clipboard/2.0.10/files/dist/clipboard.min.js"></script><script defer src="/js/winbox.bundle.min.js"></script><script async src="https://at.alicdn.com/t/c/font_3586335_hsivh70x0fm.js"></script><script async src="https://at.alicdn.com/t/c/font_3636804_glcijzcpx7f.js"></script><script async src="https://at.alicdn.com/t/c/font_3612150_gkavascgf3n.js"></script><script async src="https://at.alicdn.com/t/c/font_5239918_ta23cg9gek.js"></script><canvas id="universe"></canvas><canvas id="snow"></canvas><script defer src="/js/notify.js"></script><script defer src="/js/lunar.js"></script><script defer src="/js/data/voyager1.js"></script><script defer src="/js/data/holidays.js"></script><script defer src="/js/modules/console-art.js"></script><script defer src="/js/modules/shell.js?v=20261011-stage3"></script><script defer src="/js/modules/effects.js?v=20261010-snow1"></script><script defer src="/js/modules/reading.js?v=20261015-fps2"></script><script defer src="/js/modules/nav.js?v=20261005-scroll1"></script><script defer src="/js/modules/cursor.js?v=20261015-fps2"></script><script defer src="/js/effects-lazy.js?v=20261130-lazy"></script><script defer src="/js/modules/footer-time.js?v=20261006"></script><script defer src="/js/modules/appearance-fonts.js?v=20261010-preview1"></script><script defer src="/js/modules/appearance-backgrounds.js?v=20261011-bgflash1"></script><script defer src="/js/modules/settings.js?v=20261015-custom1"></script><script defer src="/js/fomal.js"></script><script defer src="/js/wechat-qr.js"></script><script defer src="/js/festival.js"></script><script defer src="/js/author-status.js"></script><script defer src="/js/stats.js?v=20261005"></script><script defer src="/js/footer-music.js?v=20261005"></script><script defer src="/js/pjax-guard.js?v=20261005"></script><script src="/js/inject/scroll-gap-fix.js?v=20261011"></script><script src="/js/inject/webinfo-card.js"></script><script src="/js/inject/ft-ad-extra.js"></script><script src="/js/inject/pc-local-link.js"></script><script defer src="/js/inject/about-route-probe.js?v=20261006"></script><script>window.__APLAYER_ASSETS__ = {
+  css: 'https://registry.npmmirror.com/aplayer/1.10.1/files/dist/APlayer.min.css',
+  js: 'https://registry.npmmirror.com/aplayer/1.10.1/files/dist/APlayer.min.js',
+  meting: 'https://cdn.jsdelivr.net/npm/js-heo@1.0.12/metingjs/Meting.min.js'
+};</script><script defer src="/js/aplayer-lazy.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show","#web_bg",".js-pjax","body > title","#app","#tag-echarts","#posts-echart","#categories-echarts"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  ;['tocScrollFn', 'scrollCollect'].forEach(name => {
+    const handler = window[name]
+    if (!handler) return
+    window.removeEventListener('scroll', handler)
+    if (typeof handler.cancel === 'function') handler.cancel()
+    window[name] = null
+  })
+
+  typeof preloader === 'object' && preloader.initLoading()
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+
+  typeof preloader === 'object' && preloader.endLoading()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script async data-pjax src="//events.vercount.one/js"></script></div><!-- hexo injector body_end start --><script id="swiper-lazyload-fix">
+(function () {
+  if (window.__swiperLazyFix) return;
+  window.__swiperLazyFix = true;
+
+  function sync () {
+    try {
+      var inst = window.lazyLoadInstance;
+      if (inst && typeof inst.update === 'function') inst.update();
+    } catch (e) {}
+  }
+
+  function burst () {
+    [0, 120, 300, 700, 1500, 2600].forEach(function (d) { setTimeout(sync, d); });
+  }
+
+  // 1) 首次加载 + 站内 pjax 返回后：等异步的 data-pjax 脚本（swiper_init.js）跑完再补登记
+  document.addEventListener('pjax:complete', burst);
+  window.addEventListener('load', burst);
+  if (document.readyState !== 'loading') burst();
+  else document.addEventListener('DOMContentLoaded', burst);
+
+  // 2) Swiper 重建循环克隆时会增删 .blog-slider__wrp 的子节点（pjax 换页后容器会被替换，故持续重挂）
+  setTimeout(function watchWrp () {
+    var wrp = document.querySelector('.blog-slider__wrp');
+    if (wrp && wrp !== window.__swiperLazyWrp) {
+      try { if (window.__swiperLazyMo) window.__swiperLazyMo.disconnect(); } catch (e) {}
+      window.__swiperLazyWrp = wrp;
+      try {
+        window.__swiperLazyMo = new MutationObserver(function () {
+          clearTimeout(window.__swiperLazyTimer);
+          window.__swiperLazyTimer = setTimeout(sync, 100);
+        });
+        window.__swiperLazyMo.observe(wrp, { childList: true });
+      } catch (e) {}
+    }
+    setTimeout(watchWrp, 800);
+  }, 800);
+})();
+</script><script id="wow-pjax-rehook">
+(function () {
+  if (window.__wowPjaxRehook) return;
+  window.__wowPjaxRehook = true;
+
+  // 插件生成的加类脚本特征：调 classList.add 又写 data-wow-duration 的，就是它
+  function isWowInjector(code) {
+    return !!code && code.indexOf('classList.add') > -1 && code.indexOf('data-wow-duration') > -1;
+  }
+
+  // 把 .js-pjax 里哑火的加类脚本重放一遍（照抄 pjax.pug 的重放手法：换新节点才会执行）
+  function replayInjectors() {
+    var scripts = document.querySelectorAll('.js-pjax script');
+    for (var i = 0; i < scripts.length; i++) {
+      var old = scripts[i];
+      if (old.getAttribute('data-pjax') !== null) continue; // 主题自己会重放，别跑两遍
+      var code = old.text || old.textContent || old.innerHTML || '';
+      if (!isWowInjector(code)) continue;
+      var neu = document.createElement('script');
+      neu.setAttribute('data-wow-pjax-replay', '');
+      neu.appendChild(document.createTextNode(code));
+      old.parentNode.replaceChild(neu, old);
+    }
+  }
+
+  // wow 实例兜底 + 清理被 pjax 换掉的旧节点（否则 wow.boxes 会一直 accumulate）
+  function resyncBoxes() {
+    var wow = window.wow;
+    if (!wow && typeof window.WOW === 'function') {
+      // 等价于 node_modules/hexo-butterfly-wowjs/lib/wow_init.js
+      window.wow = new window.WOW({
+        boxClass: 'wow',
+        animateClass: 'animate__animated',
+        offset: 0,
+        mobile: false,
+        live: true
+      });
+      window.wow.init();
+      return;
+    }
+    if (!wow) return;
+    try {
+      if (wow.boxes && wow.boxes.length) {
+        wow.boxes = wow.boxes.filter(function (el) { return el && document.contains(el); });
+      }
+      // 关键一步：让 wow 自己把新插入的 .wow 卡片登记进 boxes（会顺手隐藏 + 置 scrolled）
+      if (typeof wow.doSync === 'function') {
+        wow.doSync(document.body);
+      } else if (wow.boxes && wow.applyStyle) {
+        // 老版本 wow.js 没有 doSync，手动补：从没被 wow 摸过的块（没有 inline visibility）收进来
+        var nodes = document.querySelectorAll('.wow');
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el.style.visibility) continue;
+          if (wow.all && wow.all.indexOf(el) > -1) continue;
+          wow.boxes.push(el);
+          if (wow.all) wow.all.push(el);
+          wow.applyStyle(el, true);
+        }
+        wow.scrolled = true;
+      }
+      // 再补一次 scroll 事件，保证 50ms 轮询这一拍立刻跑
+      window.dispatchEvent(new Event('scroll'));
+    } catch (e) {}
+  }
+
+  function run() {
+    try { replayInjectors(); } catch (e) {}
+    try { resyncBoxes(); } catch (e) {}
+  }
+
+  document.addEventListener('pjax:complete', function () {
+    // 主题的 pjax:complete 监听器（pjax.pug）先重放 script[data-pjax]（轮播/磁贴注入脚本在里面），
+    // 所以这里延后一拍，保证重放顺序在它之后；300ms 那次兜底给异步补内容的场景。
+    setTimeout(run, 0);
+    setTimeout(run, 300);
+  });
+
+  // 调试用：控制台里 window.__wowPjaxRehookNow() 可手动触发一次
+  window.__wowPjaxRehookNow = run;
+})();
+</script> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="/categories/%E7%AE%97%E6%B3%95/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🍡 算法学习笔记 (1)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item" style="visibility: hidden"></div><div class="magnet_item" style="visibility: hidden"></div><a class="magnet_link_more"  href="/categories/" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(33.333333333333336% - 5px);background: #e9e9e9;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: var(--text-bg-hover)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><div class="js-pjax"><script async="async">var arr = document.getElementsByClassName('recent-post-item');
+for(var i = 0;i<arr.length;i++){
+    arr[i].classList.add('wow');
+    arr[i].classList.add('animate__fadeIn');
+    arr[i].setAttribute('data-wow-duration', '700ms');
+    arr[i].setAttribute('data-wow-delay', '0');
+    arr[i].setAttribute('data-wow-offset', '0');
+    arr[i].setAttribute('data-wow-iteration', '1');
+  }</script><script async="async">var arr = document.getElementsByClassName('card-widget');
+for(var i = 0;i<arr.length;i++){
+    arr[i].classList.add('wow');
+    arr[i].classList.add('animate__fadeIn');
+    arr[i].setAttribute('data-wow-duration', '700ms');
+    arr[i].setAttribute('data-wow-delay', '0');
+    arr[i].setAttribute('data-wow-offset', '0');
+    arr[i].setAttribute('data-wow-iteration', '1');
+  }</script></div><script defer src="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/wow.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/wow_init.js"></script><!-- hexo injector body_end end --></body></html>
