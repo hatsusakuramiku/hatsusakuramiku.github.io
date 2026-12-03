@@ -1,1 +1,191 @@
-!function(e,t){"use strict";var n=null,r=null,a=null,s=null,i=null,c=!1,l=null;function o(e){return String(null==e?"":e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function u(e){return String(e).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function d(e,t){var n=o(e);if(!t.length)return n;var r=new RegExp("("+t.map(u).join("|")+")","gi");return n.replace(r,"<mark>$1</mark>")}function h(e,t){var n=e.content||"";if(!n)return e.description?d(e.description,t):"";for(var r=n.toLowerCase(),a=-1,s=0;s<t.length;s++){var i=r.indexOf(t[s]);-1!==i&&(-1===a||i<a)&&(a=i)}if(-1===a)return e.description&&t.some((function(t){return-1!==e.description.toLowerCase().indexOf(t)}))?d(e.description,t):"";var c=Math.max(0,a-45),l=Math.min(n.length,a+115);return(c>0?"…":"")+d(n.slice(c,l),t)+(l<n.length?"…":"")}function f(e){var t=e.toLowerCase().split(/\s+/).filter(Boolean);if(t.length){for(var n=[],r=0;r<i.length;r++){for(var c=i[r],l=(c.title||"").toLowerCase(),u=(c.description||"").toLowerCase(),f=(c.content||"").toLowerCase(),v=(c.categories||[]).join(" ").toLowerCase(),p=(c.tags||[]).join(" ").toLowerCase(),g=0,m=!0,L=0;L<t.length;L++){var E=t[L],y=0;-1!==l.indexOf(E)&&(y+=10),-1===p.indexOf(E)&&-1===v.indexOf(E)||(y+=4),-1!==u.indexOf(E)&&(y+=3),-1!==f.indexOf(E)&&(y+=1),y||(m=!1),g+=y}m&&g&&n.push({p:c,score:g})}if(n.sort((function(e,t){return t.score-e.score})),s.textContent=n.length?"找到 "+n.length+" 篇":"没有找到相关文章",n.length){for(var C="",w=0;w<Math.min(n.length,20);w++){var x=n[w].p,k=[x.date].concat(x.categories||[]).filter(Boolean).join(" · "),b=h(x,t);C+='<a class="search-result" href="'+o(x.url)+'"><div class="search-result-title">'+d(x.title,t)+'</div><div class="search-result-meta">'+o(k)+"</div>"+(b?'<p class="search-result-desc">'+b+"</p>":"")+"</a>"}a.innerHTML=C}else a.innerHTML=""}}function v(){n||((n=t.createElement("div")).id="search-overlay",n.className="search-overlay",n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),n.setAttribute("aria-labelledby","search-title"),n.innerHTML='<div class="search-panel" role="document"><div class="search-head"><h2 id="search-title">搜索文章</h2><button type="button" class="search-close" aria-label="关闭搜索">×</button></div><input id="search-input" class="search-input" type="search" placeholder="输入标题、分类或关键词…" autocomplete="off" spellcheck="false"><div class="search-status" id="search-status" role="status" aria-live="polite">输入关键词开始搜索</div><div class="search-results" id="search-results"></div></div>',t.body.appendChild(n),r=t.getElementById("search-input"),a=t.getElementById("search-results"),s=t.getElementById("search-status"),n.addEventListener("click",(function(e){(e.target===n||e.target.closest(".search-close"))&&p()})),r.addEventListener("input",(function(){var e=r.value.trim();if(!e)return a.innerHTML="",void(s.textContent="输入关键词开始搜索");i?f(e):s.textContent="索引加载中…"})),r.addEventListener("keydown",(function(e){if("Escape"===e.key&&(e.preventDefault(),p()),"Enter"===e.key){var t=a.querySelector(".search-result");t&&t.click()}}))),l=t.activeElement,n.classList.add("is-open"),t.documentElement.classList.add("search-open"),r.focus(),i||c||(c=!0,s.textContent="索引加载中…",fetch("/search-index.json",{cache:"no-cache"}).then((function(e){if(!e.ok)throw new Error("HTTP "+e.status);return e.json()})).then((function(e){i=Array.isArray(e)?e:[],c=!1,s.textContent="输入关键词开始搜索",r.value.trim()&&f(r.value.trim())})).catch((function(){c=!1,s.textContent="索引加载失败，请刷新后再试"})))}function p(){n&&(n.classList.remove("is-open"),t.documentElement.classList.remove("search-open"),l&&l.focus&&l.focus())}t.addEventListener("click",(function(e){e.target.closest&&e.target.closest("#search-toggle")&&(e.preventDefault(),v())})),t.addEventListener("keydown",(function(e){n&&n.classList.contains("is-open")?"Escape"===e.key&&(e.preventDefault(),p()):/^(INPUT|TEXTAREA|SELECT)$/.test(t.activeElement&&t.activeElement.tagName||"")||!e.ctrlKey&&!e.metaKey||"k"!==e.key.toLowerCase()||(e.preventDefault(),v())}))}(window,document);
+/* 站内搜索面板（2026-12-03）
+ * 顶栏按钮 → 覆盖层；首次打开才 fetch /search-index.json。
+ * 索引由 scripts/search-index.js 生成，不依赖 Algolia。
+ */
+(function (w, d) {
+  'use strict';
+
+  var overlay = null;
+  var input = null;
+  var results = null;
+  var status = null;
+  var index = null;
+  var loading = false;
+  var lastFocus = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function build() {
+    if (overlay) return;
+    overlay = d.createElement('div');
+    overlay.id = 'search-overlay';
+    overlay.className = 'search-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'search-title');
+    overlay.innerHTML =
+      '<div class="search-panel" role="document">' +
+        '<div class="search-head"><h2 id="search-title">搜索文章</h2>' +
+          '<button type="button" class="search-close" aria-label="关闭搜索">×</button></div>' +
+        '<input id="search-input" class="search-input" type="search" placeholder="输入标题、分类或关键词…" autocomplete="off" spellcheck="false">' +
+        '<div class="search-status" id="search-status" role="status" aria-live="polite">输入关键词开始搜索</div>' +
+        '<div class="search-results" id="search-results"></div>' +
+      '</div>';
+    d.body.appendChild(overlay);
+
+    input = d.getElementById('search-input');
+    results = d.getElementById('search-results');
+    status = d.getElementById('search-status');
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || e.target.closest('.search-close')) close();
+    });
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      if (!q) {
+        results.innerHTML = '';
+        status.textContent = '输入关键词开始搜索';
+        return;
+      }
+      if (!index) { status.textContent = '索引加载中…'; return; }
+      render(q);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Enter') {
+        var first = results.querySelector('.search-result');
+        if (first) first.click();
+      }
+    });
+  }
+
+  function load() {
+    if (index || loading) return;
+    loading = true;
+    status.textContent = '索引加载中…';
+    fetch('/search-index.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        index = Array.isArray(data) ? data : [];
+        loading = false;
+        status.textContent = '输入关键词开始搜索';
+        if (input.value.trim()) render(input.value.trim());
+      })
+      .catch(function () {
+        loading = false;
+        status.textContent = '索引加载失败，请刷新后再试';
+      });
+  }
+
+  function reEscape(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function highlight(text, terms) {
+    var safe = esc(text);
+    if (!terms.length) return safe;
+    var re = new RegExp('(' + terms.map(reEscape).join('|') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+
+  function snippet(p, terms) {
+    // 优先给正文命中处的文段；正文没有命中时才退回摘要。
+    var text = p.content || '';
+    if (!text) return p.description ? highlight(p.description, terms) : '';
+    var low = text.toLowerCase();
+    var pos = -1;
+    for (var i = 0; i < terms.length; i++) {
+      var at = low.indexOf(terms[i]);
+      if (at !== -1 && (pos === -1 || at < pos)) pos = at;
+    }
+    if (pos === -1) {
+      if (p.description && terms.some(function (t) { return p.description.toLowerCase().indexOf(t) !== -1; })) {
+        return highlight(p.description, terms);
+      }
+      return '';
+    }
+    var start = Math.max(0, pos - 45);
+    var end = Math.min(text.length, pos + 115);
+    return (start > 0 ? '…' : '') + highlight(text.slice(start, end), terms) + (end < text.length ? '…' : '');
+  }
+
+  function render(q) {
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return;
+    var hits = [];
+    for (var i = 0; i < index.length; i++) {
+      var p = index[i];
+      var title = (p.title || '').toLowerCase();
+      var desc = (p.description || '').toLowerCase();
+      var content = (p.content || '').toLowerCase();
+      var cats = (p.categories || []).join(' ').toLowerCase();
+      var tags = (p.tags || []).join(' ').toLowerCase();
+      var score = 0;
+      var all = true;
+      for (var t = 0; t < terms.length; t++) {
+        var term = terms[t];
+        var hit = 0;
+        if (title.indexOf(term) !== -1) hit += 10;
+        if (tags.indexOf(term) !== -1 || cats.indexOf(term) !== -1) hit += 4;
+        if (desc.indexOf(term) !== -1) hit += 3;
+        if (content.indexOf(term) !== -1) hit += 1;
+        if (!hit) all = false;
+        score += hit;
+      }
+      if (!all || !score) continue;
+      hits.push({ p: p, score: score });
+    }
+    hits.sort(function (a, b) { return b.score - a.score; });
+    status.textContent = hits.length ? '找到 ' + hits.length + ' 篇' : '没有找到相关文章';
+    if (!hits.length) { results.innerHTML = ''; return; }
+
+    var html = '';
+    for (var j = 0; j < Math.min(hits.length, 20); j++) {
+      var x = hits[j].p;
+      var meta = [x.date].concat(x.categories || []).filter(Boolean).join(' · ');
+      var snip = snippet(x, terms);
+      html += '<a class="search-result" href="' + esc(x.url) + '">' +
+        '<div class="search-result-title">' + highlight(x.title, terms) + '</div>' +
+        '<div class="search-result-meta">' + esc(meta) + '</div>' +
+        (snip ? '<p class="search-result-desc">' + snip + '</p>' : '') +
+      '</a>';
+    }
+    results.innerHTML = html;
+  }
+
+  function open() {
+    build();
+    lastFocus = d.activeElement;
+    overlay.classList.add('is-open');
+    d.documentElement.classList.add('search-open');
+    input.focus();
+    load();
+  }
+
+  function close() {
+    if (!overlay) return;
+    overlay.classList.remove('is-open');
+    d.documentElement.classList.remove('search-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  d.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('#search-toggle');
+    if (btn) { e.preventDefault(); open(); }
+  });
+
+  d.addEventListener('keydown', function (e) {
+    if (overlay && overlay.classList.contains('is-open')) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      return;
+    }
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((d.activeElement && d.activeElement.tagName) || '');
+    if (!typing && ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault(); open();
+    }
+  });
+})(window, document);
