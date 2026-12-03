@@ -1,13 +1,13 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><div id="myscoll"></div><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>扩展一：单纯形上的质量集中——从判据到构造 | 初樱小站</title><meta name="keywords" content="有限元,质量集中,mass lumping,对称求积,cubature,单纯形,三角形,四面体"><meta name="author" content="Hatsusakuramiku"><meta name="copyright" content="Hatsusakuramiku"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="把质量矩阵变成对角，通常要牺牲精度。三角形上可行阶是 1、3、5 与 7，四面体上 4 点之后权重不是负就是零； P2 的零权与 P4 的负权不随阶数单调，三维从 P2 起顶点权重直接变负。同一套判据下，二维与三维的可行边界、 精度代价、构造配方与超大区域的取舍被逐阶算清楚。">
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><div id="myscoll"></div><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>扩展一：单纯形上的质量集中——节点、权重与提阶的边界 | 初樱小站</title><meta name="keywords" content="有限元,质量集中,mass lumping,对称求积,cubature,单纯形,三角形,四面体"><meta name="author" content="Hatsusakuramiku"><meta name="copyright" content="Hatsusakuramiku"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="节点求积做质量集中，点怎么选、权怎么定？为什么直接提阶会撞上高斯规则的墙？把权重锁死、正性翻转、 次数汇率三笔账算清楚，再给出对称轨道、分块求积、宏单元三条出路。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="扩展一：单纯形上的质量集中——从判据到构造">
+<meta property="og:title" content="扩展一：单纯形上的质量集中——节点、权重与提阶的边界">
 <meta property="og:url" content="https://hsmk.mikufans.date/posts/c0d3ecf8.html">
 <meta property="og:site_name" content="初樱小站">
-<meta property="og:description" content="把质量矩阵变成对角，通常要牺牲精度。三角形上可行阶是 1、3、5 与 7，四面体上 4 点之后权重不是负就是零； P2 的零权与 P4 的负权不随阶数单调，三维从 P2 起顶点权重直接变负。同一套判据下，二维与三维的可行边界、 精度代价、构造配方与超大区域的取舍被逐阶算清楚。">
+<meta property="og:description" content="节点求积做质量集中，点怎么选、权怎么定？为什么直接提阶会撞上高斯规则的墙？把权重锁死、正性翻转、 次数汇率三笔账算清楚，再给出对称轨道、分块求积、宏单元三条出路。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://aws.mikufans.date/hexo/img/background/104627387_p0.webp">
 <meta property="article:published_time" content="2026-11-13T02:25:00.000Z">
-<meta property="article:modified_time" content="2026-12-02T15:55:00.000Z">
+<meta property="article:modified_time" content="2026-12-03T01:40:00.000Z">
 <meta property="article:author" content="Hatsusakuramiku">
 <meta property="article:tag" content="学习">
 <meta name="twitter:card" content="summary_large_image">
@@ -48,12 +48,12 @@
   islazyload: true,
   isAnchor: false
 }</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: '扩展一：单纯形上的质量集中——从判据到构造',
+  title: '扩展一：单纯形上的质量集中——节点、权重与提阶的边界',
   isPost: true,
   isHome: false,
   isHighlightShrink: false,
   isToc: true,
-  postUpdate: '2026-12-02 23:55:00'
+  postUpdate: '2026-12-03 09:40:00'
 }</script><noscript><style type="text/css">
   #nav {
     opacity: 1
@@ -142,9 +142,9 @@
       }
     }
     detectApple()
-    })(window)</script><link rel="preconnect" href="https://registry.npmmirror.com"><link rel="preconnect" href="https://registry.npmmirror.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/lxgw-wenkai-subset.woff2" crossorigin><link rel="dns-prefetch" href="https://at.alicdn.com"><link rel="stylesheet" href="/css/stats.css?v=20261005"><style id="themeColor"></style><style id="rightSide"></style><style id="transPercent"></style><style id="bgFilterParam"></style><span id="fps" aria-hidden="true"></span><style id="defineBg">:root{--default-bg:url(/img/background/100513742_p0.webp);--darkmode-bg:url(/img/background/100723659_p0.webp);--mobileday-bg:url(/img/background/100886812_p0.webp);--mobilenight-bg:url(/img/background/100891310_p0.webp);}</style><style id="menu_shadow"></style><style id="nav-display"></style><style id="aside-show"></style><style id="aside-pos"></style><link rel="stylesheet" href="/css/site-inject.css?v=20261015-fps4"><link rel="stylesheet" href="/css/navigation.css?v=20261011-nav3"><link rel="stylesheet" href="/css/mobile-drawer.css?v=20261008"><link rel="stylesheet" href="/css/avatar-glow.css?v=20261004q"><link rel="stylesheet" href="/css/timeline-archive.css?v=20261011d"><script defer src="/js/timeline-archive.js?v=20261011b"></script><link rel="stylesheet" href="/css/about-page.css?v=20261006"><script src="/js/inject/ping-route-boot.js"></script><script src="/js/inject/ping-route.js"></script><script src="/js/inject/beauty-boot.js?v=20261015-solid3"></script><script src="/js/inject/right-menu-state-boot.js"></script><script>window.fomalNightConfig=window.fomalNightConfig||{enabled:true,latLng:null,themeKey:'theme'}</script><script src="/js/inject/daynight-boot.js?v=20261014-nightboot2"></script><script src="/js/inject/typewriter.js?v=20261004b"></script><link rel="stylesheet" href="/css/typewriter.css?v=20261004"><link rel="stylesheet" href="/css/paperclip.css?v=20261005-mobile1"><link rel="stylesheet" href="/css/archive-page.css?v=20261018-scrollfix"><script defer src="/js/inject/archive-page.js?v=20261018-scrollfix"></script><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/font-awesome-animation.min.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/tag_plugins.css" media="defer" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/carousel-touch.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/animate.min.css" media="print" onload="this.media='screen'"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="初樱小站" type="application/atom+xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hsmk.mikufans.date/#website","name":"初樱小站","url":"https://hsmk.mikufans.date/","description":"初樱小站：数学分析、高等代数、实变函数与泛函分析、复变函数、数学物理方程的学习笔记，从零讲清定义、证明与来龙去脉。","inLanguage":"zh-CN"},{"@type":"BlogPosting","@id":"https://hsmk.mikufans.date/posts/c0d3ecf8.html#article","headline":"扩展一：单纯形上的质量集中——从判据到构造","description":"把质量矩阵变成对角，通常要牺牲精度。三角形上可行阶是 1、3、5 与 7，四面体上 4 点之后权重不是负就是零； P2 的零权与 P4 的负权不随阶数单调，三维从 P2 起顶点权重直接变负。同一套判据下，二维与三维的可行边界、 精度代价、构造配方与超大区域的取舍被逐阶算清楚。","datePublished":"2026-11-13T02:25:00.000Z","dateModified":"2026-12-02T15:55:00.000Z","author":{"@type":"Person","name":"Hatsusakuramiku"},"publisher":{"@type":"Organization","name":"初樱小站","logo":{"@type":"ImageObject","url":"https://hsmk.mikufans.date/assets/avatar.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://hsmk.mikufans.date/posts/c0d3ecf8.html"},"inLanguage":"zh-CN","image":"https://aws.mikufans.date/hexo/img/background/104627387_p0.webp","articleSection":"微分方程数值解"}]}</script>
-</head><body><a class="skip-to-content" href="#content-inner">跳到正文</a><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><div class="loading-img"></div><div class="loading-image-dot"></div></div></div><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">159</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">初樱小站</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div><center id="name-container"><a id="page-name" href="javascript:scrollToTop()">PAGE_NAME</a></center><div id="nav-right"><a class="meihua faa-parent animated-hover" onclick="toggleWinbox()" title="美化设置-自定义你的风格" role="button" aria-label="美化设置" id="meihua-button"><svg class="faa-tada icon" style="height:26px;width:26px;fill:currentColor;position:relative;top:8px" aria-hidden="true"><use xlink:href="#icon-huahua"></use></svg></a><a class="sun_moon faa-parent animated-hover" onclick="switchNightMode()" title="浅色和深色模式转换" role="button" aria-label="浅色和深色模式转换" id="nightmode-button"><svg class="faa-tada" style="height:25px;width:25px;fill:currentColor;position:relative;top:7px" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon">       </use></svg></a><div id="toggle-menu"><a role="button" aria-label="打开菜单"><i class="fas fa-bars fa-fw"></i></a></div></div></div></nav><div id="post-info"><h1 class="post-title">扩展一：单纯形上的质量集中——从判据到构造</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><svg class="meta_icon post-meta-icon" style="width:30px;height:30px;position:relative;top:10px"><use xlink:href="#icon-rili"></use></svg><span class="post-meta-label">发表于 </span><time class="post-meta-date-created" datetime="2026-11-13T02:25:00.000Z" title="发表于 2026-11-13 10:25:00">2026-11-13</time><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-gengxin1"></use></svg><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-02T15:55:00.000Z" title="更新于 2026-12-02 23:55:00">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-biaoqian"></use></svg><a class="post-meta-categories" href="/categories/%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3/">微分方程数值解</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:8px"><use xlink:href="#icon-charuword"></use></svg><span class="post-meta-label">字数总计:</span><span class="word-count">2.5w</span><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:20px;height:20px;position:relative;top:5px"><use xlink:href="#icon-shizhong"></use></svg><span class="post-meta-label">阅读时长:</span><span>83分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="扩展一：单纯形上的质量集中——从判据到构造"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:5px"><use xlink:href="#icon-eye"></use></svg><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv">—</span></span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><div class="note info flat"><p><strong>封面图片 PID：<a target="_blank" rel="noopener" href="https://www.pixiv.net/artworks/1628397182442">1628397182442</a></strong></p>
+    })(window)</script><link rel="preconnect" href="https://registry.npmmirror.com"><link rel="preconnect" href="https://registry.npmmirror.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/lxgw-wenkai-subset.woff2" crossorigin><link rel="dns-prefetch" href="https://at.alicdn.com"><link rel="stylesheet" href="/css/stats.css?v=20261005"><style id="themeColor"></style><style id="rightSide"></style><style id="transPercent"></style><style id="bgFilterParam"></style><span id="fps" aria-hidden="true"></span><style id="defineBg">:root{--default-bg:url(/img/background/100513742_p0.webp);--darkmode-bg:url(/img/background/100723659_p0.webp);--mobileday-bg:url(/img/background/100886812_p0.webp);--mobilenight-bg:url(/img/background/100891310_p0.webp);}</style><style id="menu_shadow"></style><style id="nav-display"></style><style id="aside-show"></style><style id="aside-pos"></style><link rel="stylesheet" href="/css/site-inject.css?v=20261015-fps4"><link rel="stylesheet" href="/css/navigation.css?v=20261011-nav3"><link rel="stylesheet" href="/css/mobile-drawer.css?v=20261008"><link rel="stylesheet" href="/css/avatar-glow.css?v=20261004q"><link rel="stylesheet" href="/css/timeline-archive.css?v=20261011d"><script defer src="/js/timeline-archive.js?v=20261011b"></script><link rel="stylesheet" href="/css/about-page.css?v=20261006"><script src="/js/inject/ping-route-boot.js"></script><script src="/js/inject/ping-route.js"></script><script src="/js/inject/beauty-boot.js?v=20261015-solid3"></script><script src="/js/inject/right-menu-state-boot.js"></script><script>window.fomalNightConfig=window.fomalNightConfig||{enabled:true,latLng:null,themeKey:'theme'}</script><script src="/js/inject/daynight-boot.js?v=20261014-nightboot2"></script><script src="/js/inject/typewriter.js?v=20261004b"></script><link rel="stylesheet" href="/css/typewriter.css?v=20261004"><link rel="stylesheet" href="/css/paperclip.css?v=20261005-mobile1"><link rel="stylesheet" href="/css/archive-page.css?v=20261018-scrollfix"><script defer src="/js/inject/archive-page.js?v=20261018-scrollfix"></script><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-wowjs/lib/animate.min.css" media="print" onload="this.media='screen'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/font-awesome-animation.min.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/tag_plugins.css" media="defer" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/hexo-butterfly-tag-plugins-plus@1.0.18/lib/assets/carousel-touch.js"></script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="初樱小站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hsmk.mikufans.date/#website","name":"初樱小站","url":"https://hsmk.mikufans.date/","description":"初樱小站：数学分析、高等代数、实变函数与泛函分析、复变函数、数学物理方程的学习笔记，从零讲清定义、证明与来龙去脉。","inLanguage":"zh-CN"},{"@type":"BlogPosting","@id":"https://hsmk.mikufans.date/posts/c0d3ecf8.html#article","headline":"扩展一：单纯形上的质量集中——节点、权重与提阶的边界","description":"节点求积做质量集中，点怎么选、权怎么定？为什么直接提阶会撞上高斯规则的墙？把权重锁死、正性翻转、 次数汇率三笔账算清楚，再给出对称轨道、分块求积、宏单元三条出路。","datePublished":"2026-11-13T02:25:00.000Z","dateModified":"2026-12-03T01:40:00.000Z","author":{"@type":"Person","name":"Hatsusakuramiku"},"publisher":{"@type":"Organization","name":"初樱小站","logo":{"@type":"ImageObject","url":"https://hsmk.mikufans.date/assets/avatar.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://hsmk.mikufans.date/posts/c0d3ecf8.html"},"inLanguage":"zh-CN","image":"https://aws.mikufans.date/hexo/img/background/104627387_p0.webp","articleSection":"微分方程数值解"}]}</script>
+</head><body><a class="skip-to-content" href="#content-inner">跳到正文</a><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><div class="loading-img"></div><div class="loading-image-dot"></div></div></div><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">159</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">初樱小站</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shujutongji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 文章统计</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:randomPost();"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zuji1">                   </use></svg><span class="menu_word" style="font-size:17px"> 随便逛逛</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xiangzi"></use></svg><span class="menu_word" style="font-size:17px"> 八宝箱</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/gallery/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-tubiaozhizuomoban">                   </use></svg><span class="menu_word" style="font-size:17px"> 画廊</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/astronomy/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangyuanjing">                   </use></svg><span class="menu_word" style="font-size:17px"> 天文馆</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/box/nav/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-zhifengche">                   </use></svg><span class="menu_word" style="font-size:17px"> 网址导航</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/link/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 友人帐</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-wangye"></use></svg><span class="menu_word" style="font-size:17px"> 网站</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/site/time/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 旧时光</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li></ul></div></div><center id="name-container"><a id="page-name" href="javascript:scrollToTop()">PAGE_NAME</a></center><div id="nav-right"><a class="meihua faa-parent animated-hover" onclick="toggleWinbox()" title="美化设置-自定义你的风格" role="button" aria-label="美化设置" id="meihua-button"><svg class="faa-tada icon" style="height:26px;width:26px;fill:currentColor;position:relative;top:8px" aria-hidden="true"><use xlink:href="#icon-huahua"></use></svg></a><a class="sun_moon faa-parent animated-hover" onclick="switchNightMode()" title="浅色和深色模式转换" role="button" aria-label="浅色和深色模式转换" id="nightmode-button"><svg class="faa-tada" style="height:25px;width:25px;fill:currentColor;position:relative;top:7px" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon">       </use></svg></a><div id="toggle-menu"><a role="button" aria-label="打开菜单"><i class="fas fa-bars fa-fw"></i></a></div></div></div></nav><div id="post-info"><h1 class="post-title">扩展一：单纯形上的质量集中——节点、权重与提阶的边界</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><svg class="meta_icon post-meta-icon" style="width:30px;height:30px;position:relative;top:10px"><use xlink:href="#icon-rili"></use></svg><span class="post-meta-label">发表于 </span><time class="post-meta-date-created" datetime="2026-11-13T02:25:00.000Z" title="发表于 2026-11-13 10:25:00">2026-11-13</time><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-gengxin1"></use></svg><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-03T01:40:00.000Z" title="更新于 2026-12-03 09:40:00">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-biaoqian"></use></svg><a class="post-meta-categories" href="/categories/%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3/">微分方程数值解</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:8px"><use xlink:href="#icon-charuword"></use></svg><span class="post-meta-label">字数总计:</span><span class="word-count">7502</span><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:20px;height:20px;position:relative;top:5px"><use xlink:href="#icon-shizhong"></use></svg><span class="post-meta-label">阅读时长:</span><span>27分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="扩展一：单纯形上的质量集中——节点、权重与提阶的边界"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:5px"><use xlink:href="#icon-eye"></use></svg><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv">—</span></span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><div class="note info flat"><p><strong>封面图片 PID：<a target="_blank" rel="noopener" href="https://www.pixiv.net/artworks/1628397182442">1628397182442</a></strong></p>
 </div>
 <blockquote>
 <p><strong>常微分与偏微分方程数值解 导航栏</strong></p>
@@ -193,341 +193,346 @@
 <li><a href="/posts/332c5e07.html">6.1 人工解方法与收敛阶</a></li>
 <li><a href="/posts/690d37fa.html">6.2 有限体积法：为什么通量比导数更根本</a></li>
 <li><a href="/posts/84c3276a.html">6.3 网格收敛指数：没有真解时怎么报误差</a></li>
-<li><a href="/posts/ca1fab42.html">6.4 自适应步长与嵌入式 Runge-Kutta</a></li>
-<li><a href="/posts/2d2756db.html">6.5 稀疏矩阵：为什么求逆不该被考虑</a></li>
-<li><a href="/posts/ec6df888.html">6.6 从方程到可信数字：七道关卡</a></li>
-<li><a href="/posts/8aee4ff5.html">6.7 可复现性：为什么同样的代码跑出不同的数</a><br>
+<li><a href="/posts/ca1fab42.html">6.4 自适应步长与嵌入式 Runge-Kutta</a><br>
 扩展篇（前沿文献）</li>
-<li>扩展一（详解）：质量集中单元的逐步构造（本篇）</li>
+<li>扩展一：单纯形上的质量集中——节点、权重与提阶的边界（本篇）</li>
 </ul>
 </li>
 </ul>
 </blockquote>
 <h2 class="demoted-h1" id="center-p-摘要-p-center"><center><p>摘要</p></center></h2>
-<p>  质量集中是显式动力学、谱元与波动仿真里绕不开的一步：把一致质量矩阵换成对角矩阵，时间推进就从&quot;每步解一个线性系统&quot;变成&quot;每步做一次逐点乘法&quot;。代价常被概括成&quot;精度会掉一点&quot;，但这句话既不精确，也不足以指导实现。本文用同一套判据在三角形与四面体上把代价算清楚：对角性的充要条件是节点数等于空间维数，真正的门槛是权重的正性；二维的可行阶是 $1,3,5$ 与 $7$（36 点规则），三维只有 $1$。三维从 $P_2$ 起顶点权重就变成负数；二维的 $P_2$ 顶点权重恰好为零，$P_4$ 出现负权——正性不随阶数单调。精度方面，$P_1$ 的集中质量在二维与三维都不亏，特征值误差反而比一致质量小约三倍；$P_3$ 的集中质量把特征值的实测阶从约 $5.9$ 压到约 $4.5$，并把二维波动的时间步放大 $1.8$ 倍。本文最后给出一份从节点选择到正性核验的构造配方，并指出哪些阶数必须放弃自然节点集、改用专门构造的对称规则。</p>
-<p>  读法上，这篇不必从头到尾。只想知道“能不能用”的读者，读第 ① 部分的 1.3 节与第 ② 部分的表 1、表 3 就够；要自己实现装配的读者，读附录 F、附录 U 与附录 V；关心高阶公式从哪里来的读者，读第 ③ 部分的 3.1、3.2、3.3 与附录 B、附录 W；要做文献综述的读者，读 4.5 节与附录 L。四部分的定位是：① 建立直觉与最小判据，② 给出可查的表与规则，③ 解释失败机制，④ 落到构造、文献与工程取舍。附录不是“补充材料”，而是把正文里跳过的推导、设置与实现细节摊开——正文若只留结论，附录负责让它可复核。</p>
-<h2 class="demoted-h1" id="center-p-①-基础：从质量矩阵到对角矩阵-p-center"><center><p>① 基础：从质量矩阵到对角矩阵</p></center></h2>
-<blockquote>
-<p>这一部分写给第一次遇到质量集中、或者用过但没弄明白&quot;为什么可以集中&quot;的读者。</p>
-</blockquote>
-<h2 id="center-p-1-1-质量矩阵是什么-p-center"><center><p>1.1 质量矩阵是什么</p></center></h2>
-<p>  有限元把解写成基函数的组合 $u_h=\sum_ju_j\varphi_j$。代进方程的弱形式，会得到两个矩阵。刚度矩阵</p>
-<p>$$K_{ij}=\int_\Omega\nabla\varphi_i\cdot\nabla\varphi_j\thinspace\mathrm{d}x$$</p>
-<p>  描述&quot;相邻节点之间的弹性&quot;；质量矩阵</p>
-<p>$$M_{ij}=\int_\Omega\varphi_i\varphi_j\thinspace\mathrm{d}x$$</p>
-<p>  描述&quot;节点上的惯性&quot;。$K$ 和 $M$ 都不是对角的：一个节点的位移会通过基函数的重叠影响邻居。对静态问题 $Ku=f$，$M$ 根本不出现；但对随时间演化的问题，$M$ 出现在每一步。</p>
-<p>  以波动方程为例。半离散之后是</p>
-<p>$$M\ddot u+Ku=f.$$</p>
-<p>  若用显式中心差分，已知 $u^n$ 与 $u^{n-1}$，求 $u^{n+1}$ 的公式是</p>
-<p>$$u^{n+1}=2u^n-u^{n-1}-\Delta t^2M^{-1}\big(Ku^n-f^n\big).$$</p>
-<p>  每一步都要算 $M^{-1}$ 乘一个向量。$M$ 不是对角矩阵，这个&quot;乘&quot;实际上是一个线性系统的求解。</p>
-<h2 id="center-p-1-2-为什么显式推进怕它-p-center"><center><p>1.2 为什么显式推进怕它</p></center></h2>
-<p>  如果 $M$ 是对角的，$M^{-1}$ 就是逐点取倒数，$u^{n+1}$ 的更新是一次 $O(N)$ 的逐点运算：没有全局耦合、没有通信、可以完全并行。如果 $M$ 不是对角的，每一步要么做一次稀疏三角分解的回代（$O(N)$ 但常数大、并行时依赖链长），要么做迭代（每步若干次矩阵-向量乘）。对 $10^8$ 个自由度、$10^4$ 步的仿真，这两条路的差距是&quot;能算&quot;与&quot;不能算&quot;。</p>
-<p>  还有一个不那么明显的好处：对角质量矩阵的存储是 $O(N)$，一致质量矩阵是 $O(N)$ 但常数大（每个节点要与邻居耦合）；在 GPU 上，对角质量的更新是纯逐点内核，带宽利用率接近峰值，一致质量则要做稀疏矩阵-向量乘，受限于访存模式。</p>
-<p>  所以&quot;质量集中&quot;不是锦上添花，而是显式波动计算的前提。</p>
-<h2 id="center-p-1-3-一个手算例子：-P-1-三角形-p-center"><center><p>1.3 一个手算例子：$P_1$ 三角形</p></center></h2>
-<p>  把参考三角形 $T=\{(x,y):x\ge0,y\ge0,x+y\le1\}$ 上的三个顶点基函数记作 $\varphi_1,\varphi_2,\varphi_3$。它们是</p>
-<p>$$\varphi_1=1-x-y,\qquad\varphi_2=x,\qquad\varphi_3=y.$$</p>
-<p>  一致质量矩阵是</p>
-<p>$$M_{ij}=\int_T\varphi_i\varphi_j\thinspace\mathrm{d}x\thinspace\mathrm{d}y.$$</p>
-<p>  逐项算。对角元：</p>
-<p>$$M_{11}=\int_T(1-x-y)^2\thinspace\mathrm{d}A=\frac{1}{12},\qquad M_{22}=M_{33}=\int_Tx^2\thinspace\mathrm{d}A=\frac{1}{12}.$$</p>
-<p>  非对角元：</p>
-<p>$$M_{12}=\int_Tx(1-x-y)\thinspace\mathrm{d}A=\frac{1}{24},\qquad M_{13}=M_{23}=\frac{1}{24}.$$</p>
-<p>  于是</p>
-<p>$$M=\frac{1}{24}\begin{pmatrix}2&amp;1&amp;1\\1&amp;2&amp;1\\1&amp;1&amp;2\end{pmatrix}.$$</p>
-<p>  行和是 $(1/6,1/6,1/6)$。把行和放到对角上，得到集中质量矩阵</p>
-<p>$$M^{\mathrm{row}}=\frac{1}{6}\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}.$$</p>
-<p>  这就是最简单的质量集中：每个顶点分到面积的 $1/3$。它保持行和（常值函数的积分不变），对角、正定、每步只需逐点除法。</p>
-<p>  误差呢？对 $P_1$，集中质量与一致质量的特征值误差都是 $O(h^2)$。Fried 与 Malkus 在 1975 年证明：线性单元的集中质量不损失收敛阶<span class="hidden-anchor" id="referto_[1]"></span><sup class="reference"><a href="#referfrom_[1]">[1]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">FRIED I, MALKUS D S. Finite element mass matrix lumping by numerical integration with no convergence rate loss[J]. International Journal of Solids and Structures, 1975, 11(4): 461-466.</span><span class="reference-title">参考资料</span></span></span>。这就是&quot;$P_1$ 可以放心集中&quot;的理论依据。</p>
-<h2 id="center-p-1-4-两种集中：行和与节点求积-p-center"><center><p>1.4 两种集中：行和与节点求积</p></center></h2>
-<p>  上面的做法叫<strong>行和集中</strong>：把每行的非对角元加到对角上，</p>
-<p>$$M^{\mathrm{row}}_{ii}=\sum_jM_{ij}.$$</p>
-<p>  它总是保持行和，但对高阶单元不一定保持正定。另一条路叫<strong>节点求积集中</strong>：把求积节点取成插值节点，让质量矩阵在数学上自然对角。两条路在 $P_1$ 上给出同一个矩阵；在 $P_2$ 上给出同一组零权；在 $P_3$ 上给出同一组正权。它们不是两种技巧，而是同一个对象的两种看法。</p>
-<p>  为什么节点求积会自然对角？设节点是 $x_1,\dots,x_N$，插值基满足 $\varphi_i(x_q)=\delta_{iq}$。若求积节点就是这些 $x_q$，则</p>
-<p>$$M^{Q}_{ij}=\sum_{q=1}^Nw_q\varphi_i(x_q)\varphi_j(x_q) =\sum_{q=1}^Nw_q\delta_{iq}\delta_{jq}=w_i\delta_{ij}.$$</p>
-<p>  推导只用了一件事：基函数在节点上是&quot;单位矩阵&quot;。所以<strong>对角性与权重无关</strong>——任意权重都给出对角矩阵。权重只决定这个对角矩阵有多准。</p>
-<h2 id="center-p-1-5-为什么三角形比区间麻烦-p-center"><center><p>1.5 为什么三角形比区间麻烦</p></center></h2>
-<p>  一维区间上，$P_1$ 的节点是两个端点，权重各 $h/2$；$P_2$ 的节点是端点加中点，权重是 $h/6,h/6,2h/3$——全正。区间上的 Gauss–Lobatto 点让高次质量矩阵也对角，谱元方法就是这么来的。</p>
-<p>  三角形没有张量积结构。等距格点在 $P_1$ 上给出正权，在 $P_2$ 上给出零权，在 $P_4$ 上给出负权。这不是&quot;坐标没选好&quot;，而是三角形上多项式基函数的几何性质：顶点基函数在边中点附近会变号，积分可能抵消为零。三维更甚：四面体的顶点基函数从 $P_2$ 起就直接变负。</p>
-<p>  所以&quot;质量集中&quot;在区间上是常规操作，在单纯形上是一门需要逐阶核验的手艺。这就是本文要讲清楚的事。</p>
-<h2 class="demoted-h1" id="center-p-②-标准：判据、权重与可行表-p-center"><center><p>② 标准：判据、权重与可行表</p></center></h2>
-<blockquote>
-<p>这一部分写给要自己实现质量集中、或者要判断&quot;某个单元能不能集中&quot;的读者。</p>
-</blockquote>
-<h2 id="center-p-2-1-判据：三个条件-p-center"><center><p>2.1 判据：三个条件</p></center></h2>
-<p>  把 1.4 节的推导整理成判据。设单元 $K$ 上的节点集 $X=\{x_q\}_{q=1}^N$，多项式空间 $P_k$。质量集中可行，当且仅当下面三条同时成立。</p>
-<p>  <strong>条件一：节点数等于空间维数。</strong> $N=\dim P_k$。二维三角形 $\dim P_k=(k+1)(k+2)/2$，三维四面体 $\dim P_k=(k+1)(k+2)(k+3)/6$。少一个节点，插值基函数不唯一；多一个节点，$\varphi_i(x_q)=\delta_{iq}$ 不再成立，&quot;节点 $=$ 求积点&quot;的对角性推导失效。</p>
-<p>  <strong>条件二：节点对 $P_k$ 无单值。</strong> 单项式 Vandermonde 矩阵</p>
-<p>$$V=\big[x_q^a y_q^b\big]_{q,(a,b)},\qquad(a,b)\ \text{遍历}\ \deg\le k$$</p>
-<p>  可逆。等距格点、Fekete 点、对称轨道的并集通常满足；但某些退化分布（比如所有点落在一条边上）不满足，这时插值本身就不唯一。</p>
-<p>  <strong>条件三：权重全正。</strong> 解出 $w=V^{-\top}m$ 后，$\min_iw_i&gt;0$。这一条最容易被忽略，也最致命：零权让质量矩阵奇异，负权让矩阵不定。前两条是&quot;能不能对角&quot;，第三条是&quot;对角之后能不能用&quot;。</p>
-<p>  三条都满足，质量矩阵就是对角、正定、可逆的；时间推进可以逐点做。三条缺一条，集中质量要么不存在，要么不能用。</p>
-<h2 id="center-p-2-2-权重方程-p-center"><center><p>2.2 权重方程</p></center></h2>
-<p>  权重的选择目标是&quot;让求积尽可能精确&quot;。最自然的要求是：求积对 $P_k$ 精确。这给出 $N$ 个方程</p>
-<p>$$\sum_{q=1}^Nw_qx_q^ay_q^b=\int_Kx^ay^b\thinspace\mathrm{d}x\thinspace\mathrm{d}y, \qquad\deg(a,b)\le k.$$</p>
-<p>  写成矩阵就是 $V^{\top}w=m$，其中 $m$ 是单项式矩。二维的矩是</p>
-<p>$$\int_Tx^ay^b\thinspace\mathrm{d}A=\frac{a!b!}{(a+b+2)!},$$</p>
-<p>  三维是</p>
-<p>$$\int_{T_3}x^ay^bz^c\thinspace\mathrm{d}V=\frac{a!b!c!}{(a+b+c+3)!}.$$</p>
-<p>  这些矩都是有理数，可以用精确算术算到任意精度；权重方程的右端因此没有舍入误差，解的误差只来自 $V$ 的条件数。</p>
-<p>  解出来的权重有一个漂亮的解释：$w_i=\int_K\varphi_i$。证明如下。因为 $\sum_j\varphi_j\equiv1$（单位分解），</p>
-<p>$$\sum_jM_{ij}=\int_K\varphi_i\sum_j\varphi_j=\int_K\varphi_i.$$</p>
-<p>  另一方面，若求积对 $\varphi_i$（$k$ 次）精确，则</p>
-<p>$$\sum_jM^{Q}_{ij}=\sum_jw_j\varphi_i(x_j)\varphi_j(x_j)=w_i.$$</p>
-<p>  两者相等，所以 $w_i=\int_K\varphi_i$。这就是&quot;行和权重&quot;这个名字的来历：它既是行和，也是基函数的积分。</p>
-<h2 id="center-p-2-3-二维正性表-p-center"><center><p>2.3 二维正性表</p></center></h2>
-<p>  把等距格点代进权重方程，得到表 1。</p>
-<p><strong>表 1　三角形等距节点的行和权重</strong></p>
+<p>  节点求积做质量集中，只有两个真问题：点怎么选，权怎么定。本文先把这两件事讲透——对角性只要求节点是插值节点（$N=\dim P_k$ 且无单值），权重则由矩方程唯一确定，等于 $\int_K\varphi_i$；点集决定正性、连续性与精度，权重没有自由度。然后证明&quot;直接提阶&quot;为什么不可行：权重被锁死后，$2k$ 次精确等价于高斯求积，而单纯形上的高斯规则只在 $k=1,2$（二维）与 $k=1$（三维）存在，且 $k\ge2$ 的高斯节点全在内部，无法用于协调元；格点权重的符号还会随阶数翻转。最后给出三条出路：对称轨道矩拟合（36 点规则是二维的范例）、分块求积（质量用节点规则、其余用高阶规则）、宏单元（P1 子单元）。</p>
+<h2 class="demoted-h1" id="center-p-1-节点与权重-p-center"><center><p>1　节点与权重</p></center></h2>
+<h2 id="center-p-1-1-对角化只需要一件事-p-center"><center><p>1.1　对角化只需要一件事</p></center></h2>
+<p>  设单元 $K$ 上的节点为 $X=\{x_1,\dots,x_N\}$，插值基满足 $\varphi_i(x_j)=\delta_{ij}$，求积为 $Q(f)=\sum_iw_if(x_i)$。质量矩阵的第 $(i,j)$ 元是</p>
+<p>$$M^{Q}_{ij}=Q(\varphi_i\varphi_j)=\sum_lw_l\varphi_i(x_l)\varphi_j(x_l)=w_i\delta_{ij}.$$</p>
+<p>  推导里没有用到&quot;求积精确&quot;这一条：只要节点是插值节点，任意权重都给出对角矩阵。所以对角性是免费的。真正要设计的是两件事：节点集（它决定基函数、正性与连续性）和权重（它决定求积精度）。</p>
+<p>  反过来，若 $N\ne\dim P_k$，插值基不存在或不唯一，$\varphi_i(x_j)=\delta_{ij}$ 无从谈起，对角性失去依据。$N=\dim P_k$ 是硬条件，不是可以商量的约定。</p>
+<h2 id="center-p-1-2-点怎么选-p-center"><center><p>1.2　点怎么选</p></center></h2>
+<p>  节点集要过三关。</p>
+<p>  第一关是代数：$N=\dim P_k$，且单项式 Vandermonde 矩阵可逆。这一关决定&quot;能不能插值&quot;。等距格点、Fekete 点、对称轨道的并集都能过；所有点落在一条边上之类的退化分布不能过。</p>
+<p>  第二关是几何：协调有限元要求相邻单元在共享面上有相同的节点。三角形每条边至少有顶点；高阶还要在边上布点，且两侧单元的边点位置必须一致。这一关决定&quot;能不能拼起来&quot;。高斯型规则的点常全在单元内部，过不了这一关——这是第 2 节的关键。</p>
+<p>  第三关是数值：权重全正（质量矩阵正定）、$V$ 的条件数可控、求积次数尽量高。这一关决定&quot;好不好用&quot;。</p>
+<p>  三关都过并不容易。最省事的是等距格点：顶点、边等分点、内部格点。它过前两关，第三关在低阶成立、高阶失败。另一个容易被忽略的例子是 $P_1$ 的中点基：把三条边的中点作为节点，仍是 $P_1$ 空间、仍协调，但权重是 $1/6$，求积次数是 $2$（中点规则），比顶点基的 $1$ 次高一阶。同一个多项式空间，换一组节点就换了一个基，也换了一个对角质量矩阵。&quot;质量集中&quot;不是唯一的，节点选择首先是在选基。</p>
+<p>  Fekete 点最大化 $|\det V|$，条件数好，但正性没有保证；对称轨道点是为&quot;正性 $+$ 高次数&quot;专门设计的，第 3 节展开。</p>
+<p>  节点还决定刚度矩阵的稀疏性。顶点基的支撑是顶点周围的一圈单元，边点基的支撑是相邻两个单元，内部点基只在一个单元内。换节点就是换基，质量矩阵对角了，刚度矩阵的稀疏结构也跟着变；这一点在比较&quot;同阶不同基&quot;的代价时不能忽略。</p>
+<h2 id="center-p-1-3-权怎么定-p-center"><center><p>1.3　权怎么定</p></center></h2>
+<p>  权重的要求是让 $Q$ 在 $P_k$ 上精确：</p>
+<p>$$\sum_iw_ip(x_i)=\int_Kp(x)\thinspace\mathrm{d}x,\qquad\forall p\in P_k.$$</p>
+<p>  取 $p=\varphi_j$，利用 $\varphi_j(x_i)=\delta_{ij}$，左边就是 $w_j$。所以</p>
+<p>$$w_j=\int_K\varphi_j\thinspace\mathrm{d}x.$$</p>
+<p>  这是唯一解：写成矩阵是 $V^{\top}w=m$，$V$ 无单值则解存在且唯一，没有自由度。权重不是&quot;调&quot;出来的，是算出来的；节点一固定，它就被锁死了。</p>
+<p>  三个算例。</p>
+<p>  $P_1$ 顶点基：$w=(1/6,1/6,1/6)$，精确到 $1$ 次。</p>
+<p>  $P_1$ 中点基：$w=(1/6,1/6,1/6)$，精确到 $2$ 次。同一组数，不同的基，不同的精度。</p>
+<p>  $P_2$ 格点：三个顶点加三个边中点。解出来顶点权重为零，边中点权重 $1/6$。零权不是数值误差。顶点基函数只依赖 $s=x+y$，$\varphi=(1-s)(1-2s)$，在 $s$ 上的密度是 $2(1-s)$，于是</p>
+<p>$$\int_T\varphi\thinspace\mathrm{d}A=\int_0^1(1-s)(1-2s)\cdot2(1-s)\thinspace\mathrm{d}s=0.$$</p>
+<p>  正负瓣面积恰好相等。三维的对应积分是</p>
+<p>$$\int_{T_3}\varphi\thinspace\mathrm{d}V=\int_0^1(1-s)(1-2s)\cdot3s^2\thinspace\mathrm{d}s=-\frac{1}{120},$$</p>
+<p>  负号来自 $s^2$ 把权重推向 $s$ 大的区域，而顶点基函数在那里为负。</p>
+<p>  $P_2$ 的边点不必在中点。设边点位于参数 $t$（$0&lt;t&lt;1$），六个节点为三顶点加三边点。解 $6\times6$ 的矩方程，可得闭式</p>
+<p>$$w_v(t)=-\frac{(1-2t)^2}{24t(1-t)},\qquad w_e(t)=\frac{1}{24t(1-t)}.$$</p>
+<p>  总权重 $3w_v+3w_e=1/2$ 对任意 $t$ 成立；但 $w_v(t)\le0$，等号只在 $t=1/2$。也就是说，中点不是&quot;一个坏选择&quot;，而是这个对称族里最好的选择；离开中点，顶点权重严格为负。</p>
+<p>  这个闭式不必解 $6\times6$。对称性把未知量压成 $w_v,w_e$ 两个：由 $\sum w=1/2$ 得 $w_v+w_e=1/6$；由 $\sum wx=1/6$ 得同一个等式；由 $\sum wx^2=1/12$ 得 $w_v+w_e\big(t^2+(1-t)^2\big)=1/12$。两式联立，$w_e=1/(24t(1-t))$，$w_v=1/6-w_e$。其余矩条件自动成立——这正是对称族的便利：六个未知量、两行代数。</p>
+<p>  它还说明一件事：在&quot;三顶点 $+$ 三边点&quot;这个对称族里，$w_v$ 的最大值是 $0$，且只在 $t=1/2$ 取到。想靠移动边点把零权变成正权，在这个族里没有出路。</p>
+<p>  $P_4$ 的顶点权重为 $0$，负权不在顶点，而在边点与内部点，最小 $-1/90$；$P_5$ 的顶点权重是 $11/2016$，全正。顶点权重的符号不是简单的奇偶交替：$P_1,P_3,P_5$ 为正（$1/6$、$1/60$、$11/2016$），$P_2,P_4$ 为零；负权从 $P_4$ 开始在非顶点处出现。这是逐项积分的结果，不是数值噪声。</p>
+<p>  $P_3$ 格点：顶点 $1/60$、边三分点 $3/80$、重心 $9/40$，全正。$P_3$ 是格点上罕见的&quot;既协调又正权&quot;的高阶情形。</p>
+<p>  &quot;权重被锁死&quot;是后文一切障碍的起点：你不能一边指定节点，一边再要求权重去满足额外的矩条件。</p>
+<h2 id="center-p-1-4-正性表-p-center"><center><p>1.4　正性表</p></center></h2>
+<p><strong>表 1　二维与三维格点的最小权重</strong></p>
 <table>
 <thead>
 <tr>
-<th>$k$</th>
-<th>$N=\dim P_k$</th>
+<th>维度</th>
+<th>阶</th>
 <th>$\min w_i$</th>
-<th>$\max w_i$</th>
-<th>求积精确度</th>
-<th>零权</th>
-<th>负权</th>
+<th>正性</th>
+<th>备注</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>2D</td>
 <td>1</td>
+<td>$1/6$</td>
+<td>✓</td>
+<td>顶点基</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>2</td>
+<td>$0$</td>
+<td>✗ 奇异</td>
+<td>三顶点零权；中点族公式 $w_v(t)\le0$</td>
+</tr>
+<tr>
+<td>2D</td>
 <td>3</td>
-<td>0.1667</td>
-<td>0.1667</td>
+<td>$1/60$</td>
+<td>✓</td>
+<td>顶点、边三分点、重心</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>4</td>
+<td>$-1/90$</td>
+<td>✗ 不定</td>
+<td>三个负权、三个零权</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>5</td>
+<td>$5.46\times10^{-3}$</td>
+<td>✓</td>
+<td>三组权重</td>
+</tr>
+<tr>
+<td>3D</td>
 <td>1</td>
-<td>0</td>
-<td>0</td>
+<td>$1/24$</td>
+<td>✓</td>
+<td>顶点基</td>
 </tr>
 <tr>
+<td>3D</td>
 <td>2</td>
-<td>6</td>
-<td>0</td>
-<td>0.1667</td>
-<td>2</td>
-<td>3</td>
-<td>0</td>
+<td>$-1/120$</td>
+<td>✗ 不定</td>
+<td>四个顶点负权</td>
 </tr>
 <tr>
+<td>3D</td>
 <td>3</td>
-<td>10</td>
-<td>0.0167</td>
-<td>0.2250</td>
-<td>3</td>
-<td>0</td>
-<td>0</td>
+<td>$0$</td>
+<td>✗ 奇异</td>
+<td>十二个边点零权</td>
 </tr>
 <tr>
+<td>3D</td>
 <td>4</td>
-<td>15</td>
-<td>−0.0111</td>
-<td>0.0889</td>
-<td>4</td>
-<td>3</td>
-<td>3</td>
-</tr>
-<tr>
-<td>5</td>
-<td>21</td>
-<td>0.00546</td>
-<td>0.0992</td>
-<td>5</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr>
-<td>7</td>
-<td>36</td>
-<td>6.59e−4</td>
-<td>0.0315</td>
-<td>11</td>
-<td>0</td>
-<td>0</td>
+<td>$-4.76\times10^{-3}$</td>
+<td>✗ 不定</td>
+<td>十个负权</td>
 </tr>
 </tbody>
 </table>
-<p>  逐行读。</p>
-<p>  $k=1$：三个顶点，权重各 $1/6$。这是 1.3 节手算的结果，正权、对角、正定，完美。</p>
-<p>  $k=2$：三个顶点加三个边中点。顶点权重为零，边中点权重 $1/6$。质量矩阵有三个零对角元，秩最多为 3，奇异。<strong>这不是&quot;精度差一点&quot;，而是&quot;矩阵不能用&quot;</strong>：解线性系统会得到无意义的结果，时间推进会在第一步就遇到除零。</p>
-<p>  $k=3$：三个顶点、六个边三分点、一个重心。顶点 $1/60$、边三分点 $3/80$、重心 $9/40$，全正。$P_3$ 的质量集中可行，但 4.2 节会看到它的特征值精度掉得厉害。</p>
-<p>  $k=4$：十五个节点。顶点 $-1/90$，另有若干零权与负权。质量矩阵不定，不可用。</p>
-<p>  $k=5$：二十一个节点。权重只有三个不同取值（$0.00546$、$0.01240$、$0.09921$），全正。$P_5$ 可行，但同样是&quot;能集中、精度有限&quot;。</p>
-<p>  $k=7$：三十六个节点。等距格点在这里同样给出零权或负权；表中这一行是<strong>另一组节点</strong>——36 点对称规则，不是等距格点。它是 2.4 节的主题。</p>
-<p>  <strong>正性不随阶数单调</strong>：$1,3,5$ 通过，$2,4$ 失败。这个模式不是偶然。顶点基函数在边中点附近的正负瓣随阶数摆动，积分在奇偶阶之间来回变号；具体到 $P_2$，正负恰好抵消为零。</p>
-<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/post/masslump/weights.png" alt="最小行和权重随阶数的变化：三角形的 $k=4$ 转负，四面体的 $k=2$ 转负"></p>
-<h2 id="center-p-2-4-36-点规则-p-center"><center><p>2.4 36 点规则</p></center></h2>
-<p>  $P_7$ 的维数是 36。等距格点不可行，但存在一组由 8 条对称轨道组成的 36 点，同时是 $P_7$ 的插值节点集与 11 阶积分规则。</p>
-<p>  轨道结构如下。重心坐标 $(l_0,l_1,l_2)$ 满足 $l_0+l_1+l_2=1$；三角形有 $S_3$ 对称群，轨道的点数只能是 1、3 或 6。</p>
-<p><strong>表 2　36 点规则的对称轨道</strong></p>
+<p>  正性是门槛，不是精度指标。零权让矩阵奇异，负权让矩阵不定；两者都不能进入时间推进。表中&quot;✓&quot;的阶只有 $1,3,5$（二维）与 $1$（三维）——这就是&quot;直接提阶&quot;撞上的第一堵墙。</p>
+<h2 class="demoted-h1" id="center-p-2-为什么-直接提阶-不可行-p-center"><center><p>2　为什么&quot;直接提阶&quot;不可行</p></center></h2>
+<p>  提阶的朴素想法是：把 $P_k$ 换成 $P_{k+1}$，节点更多、基函数更丰富，精度自然更高。这个想法在区间上成立（Gauss–Lobatto 点让高次质量矩阵也对角），在单纯形上不成立。原因有三层，一层比一层硬。</p>
+<h2 id="center-p-2-1-自由度账：权重已经被锁死-p-center"><center><p>2.1　自由度账：权重已经被锁死</p></center></h2>
+<p>  质量矩阵要精确，求积必须对 $\varphi_i\varphi_j$（$2k$ 次）精确。但节点求积的权重已经被 $k$ 次条件唯一确定：$N=\dim P_k$ 个权重，对应 $N$ 个线性无关的 $k$ 次矩条件，解唯一。也就是说，权重上没有剩下任何自由度去满足 $2k$ 次的矩条件。</p>
+<p>  节点位置看似自由，但它们一旦确定，基函数与权重都随之确定；想让 $2k$ 次条件成立，只能靠节点位置&quot;碰巧&quot;满足。这不是&quot;再多给几个节点&quot;能解决的问题：多给节点，$N\ne\dim P_k$，插值基不再唯一，对角性先没了。</p>
+<p>  把这句话说得更直白：对角性要求 $N=\dim P_k$；精度要求权重的矩条件到 $2k$ 次；而 $N$ 个权重只能满足 $N$ 个条件。$2k$ 次的条件数是 $\dim P_{2k}$，对 $k\ge2$ 它严格大于 $\dim P_k$。用数字看：$k=3$ 时 $\dim P_3=10$，而 $2k=6$ 次的条件数是 $\dim P_6=28$；$k=5$ 时 $21$ 个权重对 $\dim P_{10}=66$ 个条件。差距随 $k$ 迅速拉大。多出来的条件，必须由节点位置来满足——这就是下一小节的高斯问题。</p>
+<h2 id="center-p-2-2-高斯障碍：-2k-次精确的规则几乎不存在-p-center"><center><p>2.2　高斯障碍：$2k$ 次精确的规则几乎不存在</p></center></h2>
+<p>  定义：$N=\dim P_k$ 个节点、精确到 $2k$ 次的求积，称为该阶的高斯规则。</p>
+<p>  先看下界。若 $N$ 个节点精确到 $2k$ 次，则 $N\ge\dim P_k$。证明只有一行：若 $N&lt;\dim P_k$，则存在非零 $p\in P_k$ 在所有节点为零（$\dim P_k$ 个条件、$N$ 个未知系数，齐次方程组有非零解）；$p^2$ 是 $2k$ 次、在所有节点为零，求积给 $0$，而 $\int_Kp^2&gt;0$，矛盾。</p>
+<p>  等号情形就是高斯规则。二维三角形上，已知的高斯规则只有两个：$k=1$（三个边中点，$2$ 次，权重 $1/6$）与 $k=2$（Dunavant 六点规则<span class="hidden-anchor" id="referto_[3]"></span><sup class="reference"><a href="#referfrom_[3]">[3]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">DUNAVANT D A. High degree efficient symmetrical Gaussian quadrature rules for the triangle[J]. International Journal for Numerical Methods in Engineering, 1985, 21(6): 1129-1148.</span><span class="reference-title">参考资料</span></span></span>，$4$ 次，权重 $0.11169$ 与 $0.05498$ 各三个，全正）。三维四面体只有 $k=1$（四点规则，$2$ 次）。</p>
+<p>  为什么 $k\ge3$ 没有？看最少节点数。</p>
+<p><strong>表 2　次数 $2k$ 的最少节点数与 $\dim P_k$ 的对比</strong></p>
 <table>
 <thead>
 <tr>
-<th>轨道</th>
-<th>代表点</th>
+<th>维</th>
+<th>$k$</th>
+<th>$\dim P_k$</th>
+<th>$2k$</th>
+<th>最少节点数</th>
+<th>高斯规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>✓ 中点</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>2</td>
+<td>6</td>
+<td>4</td>
+<td>6</td>
+<td>✓ Dunavant</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>3</td>
+<td>10</td>
+<td>6</td>
+<td>12</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>4</td>
+<td>15</td>
+<td>8</td>
+<td>16</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>5</td>
+<td>21</td>
+<td>10</td>
+<td>25</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>1</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>2</td>
+<td>10</td>
+<td>4</td>
+<td>11</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>3</td>
+<td>20</td>
+<td>6</td>
+<td>24</td>
+<td>✗</td>
+</tr>
+</tbody>
+</table>
+<p>  二维的 $12,16,25$ 来自 Dunavant 的表，三维的 $11,24$ 来自 Keast 的表<span class="hidden-anchor" id="referto_[4]"></span><sup class="reference"><a href="#referfrom_[4]">[4]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">KEAST P. Moderate-degree tetrahedral quadrature formulas[J]. Computer Methods in Applied Mechanics and Engineering, 1986, 55(3): 339-348.</span><span class="reference-title">参考资料</span></span></span>；$6$ 次的 $12$ 点、$8$ 次的 $16$ 点都严格大于对应的 $\dim P_k$。最少节点数超过 $\dim P_k$，等号不可能，高斯规则不存在。</p>
+<p>  协调性再补一刀。$k=2$ 的六点高斯规则虽然存在，六个点却全在三角形内部：重心坐标是 $(0.1081,0.4459,0.4459)$ 的三个排列与 $(0.8168,0.0916,0.0916)$ 的三个排列，权重分别是 $0.11169$ 与 $0.05498$。协调元需要边上的共享节点，内部点无法与邻居连接。所以即便在&quot;存在&quot;的情形，它也不能用于协调质量集中。$k=1$ 的中点规则是例外——点恰好落在边中点，协调。</p>
+<p>  把两条合起来：协调的节点求积，在任何 $k\ge2$ 上都不可能让质量矩阵的求积精确到 $2k$ 次。提阶不会消除这个误差，只会把它带到更高的 $k$。</p>
+<h2 id="center-p-2-3-正性障碍：符号随阶数翻转-p-center"><center><p>2.3　正性障碍：符号随阶数翻转</p></center></h2>
+<p>  格点的权重符号随阶数变化：二维 $P_2$ 顶点零权、$P_4$ 边点与内部点负权（最小 $-1/90$）；三维 $P_2$ 顶点 $-1/120$、$P_3$ 十二个边点为零、$P_4$ 顶点 $-1/504$ 且十个负权。1.3 节的 $P_2$ 族公式说明，零权不是&quot;中点没选好&quot;：整族里 $w_v(t)\le0$，中点是最好的情形。</p>
+<p>  机制不神秘。高阶 Lagrange 基函数在单元内部振荡，顶点基函数的负瓣面积随阶数增大；积分是带符号的面积，正负不能靠&quot;加密节点&quot;调和。$P_2$ 的正负瓣恰好抵消为零，$P_4$ 的负瓣反超，三维从 $P_2$ 起直接为负——三条都是同一机制在不同维度、不同阶数上的表现。</p>
+<p>  这里要补一句公平话：提阶不是&quot;完全不能用&quot;。二维的 $P_3$、$P_5$ 在格点上正权，$P_3$ 的顶点权重 $1/60$、$P_5$ 的 $11/2016$，都能用。但它们的求积次数只有 $3$、$5$，而质量矩阵需要 $6$、$10$ 次；提阶买到的是&quot;可行&quot;，不是&quot;精确&quot;。$P_2,P_4$ 连&quot;可行&quot;都没有；三维从 $P_2$ 起全部失败。所以准确的说法是：提阶能偶尔换来一个可用的低次规则，换不来高质量矩阵。</p>
+<p>  所以提阶同时触发两个失败：次数上不去（2.2），正性掉下去（2.3）。两者都不是实现问题，是结构问题。换实现、换语言、换浮点精度，都改变不了。</p>
+<h2 id="center-p-2-4-效率账：次数与节点数的汇率不划算-p-center"><center><p>2.4　效率账：次数与节点数的汇率不划算</p></center></h2>
+<p>  $\dim P_k=(k+1)(k+2)/2$，节点数按 $k^2$ 增长；节点求积的次数上限是 $2k-1$（$2k$ 次不可能），实际通常只有 $k$。次数与节点数之比约为 $2/k$，随 $k$ 递减。想靠提阶把精度翻倍，节点数要翻四倍，还要赌正性——这笔汇率不划算。</p>
+<p>  更具体地说：$P_3$ 用 $10$ 个节点换 $3$ 次；$P_5$ 用 $21$ 个节点换 $5$ 次；$P_7$ 用 $36$ 个节点换 $7$ 次。每提两阶，节点数涨约一倍，次数只涨 $2$。而 $P_2,P_4$ 直接不可用。把这条曲线画出来，结论很清楚：提阶不是&quot;更贵一点&quot;，是&quot;越提越不划算&quot;。</p>
+<p>  有人会说：36 点规则用 $36$ 个点换 $11$ 次，每点 $0.31$ 次，和 $P_1$ 的每点 $0.33$ 次差不多，岂不是&quot;高阶也不亏&quot;？账不能这么算。$P_1$ 的 $3$ 个点是协调的、正权的、无需查表的；36 点的 $36$ 个点需要解非线性方程组、需要维护规则表、需要逐阶验证正性。同样的&quot;每点次数&quot;，工程成本完全不同。</p>
+<h2 class="demoted-h1" id="center-p-3-怎么解决-p-center"><center><p>3　怎么解决</p></center></h2>
+<p>  既然&quot;更高的 $k$&quot;走不通，就把&quot;更好的点&quot;作为设计变量。核心思路只有一句：节点仍然是 $N=\dim P_k$（对角性不变），但不再取格点，而是让节点位置去满足尽可能高次的矩条件。权重仍然等于 $\int_K\varphi_i$——这是恒等式，不是可选项——但在一组好的点上，它们恰好全正。</p>
+<h2 id="center-p-3-1-对称轨道矩拟合-p-center"><center><p>3.1　对称轨道矩拟合</p></center></h2>
+<p>  三角形有 $S_3$ 对称群，轨道大小只能是 $1$、$3$、$6$。每条轨道的位置有 $1$ 或 $2$ 个参数，权重 $1$ 个。36 点规则<span class="hidden-anchor" id="referto_[5]"></span><sup class="reference"><a href="#referfrom_[5]">[5]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">ZHANG L B, CUI T, LIU H. A set of symmetric quadrature rules on triangles and tetrahedra[J]. Journal of Computational Mathematics, 2009, 27(1): 89-96.</span><span class="reference-title">参考资料</span></span></span>用 $8$ 条轨道，点数分布 $3+6+6+3+3+3+6+6=36$，未知量是 $8$ 个权重加 $11$ 个位置参数，共 $19$ 个。</p>
+<p><strong>表 3　36 点规则的八条轨道</strong></p>
+<table>
+<thead>
+<tr>
+<th>代表点（重心坐标）</th>
 <th>点数</th>
 <th>权重</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>顶点</td>
 <td>$(0,0,1)$</td>
 <td>3</td>
 <td>0.000659</td>
 </tr>
 <tr>
-<td>边内点</td>
 <td>$(0,0.0970,0.9030)$</td>
 <td>6</td>
 <td>0.002888</td>
 </tr>
 <tr>
-<td>边内点</td>
 <td>$(0,0.3097,0.6903)$</td>
 <td>6</td>
 <td>0.004965</td>
 </tr>
 <tr>
-<td>中位线</td>
 <td>$(0.0661,0.0661,0.8679)$</td>
 <td>3</td>
 <td>0.011952</td>
 </tr>
 <tr>
-<td>中位线</td>
 <td>$(0.4766,0.4766,0.0468)$</td>
 <td>3</td>
 <td>0.024391</td>
 </tr>
 <tr>
-<td>中位线</td>
 <td>$(0.3916,0.3916,0.2167)$</td>
 <td>3</td>
 <td>0.031514</td>
 </tr>
 <tr>
-<td>一般位置</td>
 <td>$(0.0655,0.2119,0.7226)$</td>
 <td>6</td>
 <td>0.019075</td>
 </tr>
 <tr>
-<td>一般位置</td>
 <td>$(0.1483,0.2754,0.5763)$</td>
 <td>6</td>
 <td>0.022147</td>
 </tr>
 </tbody>
 </table>
-<p>  合计 $3+6+6+3+3+3+6+6=36$，权重和为 $0.5$（参考三角形面积），最小权重 $6.59\times10^{-4}$，全部为正。</p>
-<p>  这类对称规则表可追溯到 Dunavant 的三角形表<span class="hidden-anchor" id="referto_[10]"></span><sup class="reference"><a href="#referfrom_[10]">[10]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">DUNAVANT D A. High degree efficient symmetrical Gaussian quadrature rules for the triangle[J]. International Journal for Numerical Methods in Engineering, 1985, 21(6): 1129-1148.</span><span class="reference-title">参考资料</span></span></span>与 Keast 的四面体表<span class="hidden-anchor" id="referto_[11]"></span><sup class="reference"><a href="#referfrom_[11]">[11]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">KEAST P. Moderate-degree tetrahedral quadrature formulas[J]. Computer Methods in Applied Mechanics and Engineering, 1986, 55(3): 339-348.</span><span class="reference-title">参考资料</span></span></span>；36 点规则的节点与权重由 Zhang–Cui–Liu 系统整理<span class="hidden-anchor" id="referto_[6]"></span><sup class="reference"><a href="#referfrom_[6]">[6]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">ZHANG L B, CUI T, LIU H. A set of symmetric quadrature rules on triangles and tetrahedra[J]. Journal of Computational Mathematics, 2009, 27(1): 89-96.</span><span class="reference-title">参考资料</span></span></span>。</p>
-<p>  构造这组规则，本质上是解一个非线性方程组。未知量是每条轨道的位置参数（顶点轨道的参数固定，边内点、中位线各 1 个，一般位置 2 个）加上每条轨道的权重，共 19 个。方程是次数不超过 11 的单项式矩条件；利用对称性，独立条件数少于 78 个。19 个未知量、几十个独立条件，系统是超定的，但因为对称性的特殊结构，存在精确解。</p>
-<p>  本文的做法是：从公开的轨道参数出发，用双精度最小二乘细化，得到</p>
-<ul>
-<li>78 个矩条件的最大残差 $2.8\times10^{-17}$；</li>
-<li>$P_7$ 的 Vandermonde 行列式 $1.5\times10^{-88}$（非零，满秩）；</li>
-<li>质量矩阵非对角元 $3.1\times10^{-13}$，对角元最小 $6.59\times10^{-4}$。</li>
-</ul>
-<p>  这三个数字分别对应三条判据：矩残差说明&quot;求积是 11 阶的&quot;，行列式说明&quot;节点对 $P_7$ 无单值&quot;，质量非对角元说明&quot;对角性在数值精度内成立&quot;。</p>
-<p>  <strong>为什么是 36 点？</strong> 因为 $\dim P_7=36$。如果取 $P_6$（28 点）或 $P_8$（45 点），对称轨道的参数与矩条件的匹配不再给出全正解；36 是&quot;节点数、对称性、正性&quot;三者恰好对齐的阶数。这种对齐在二维只发生在少数阶数上，三维更少。</p>
-<h2 id="center-p-2-5-三维正性表-p-center"><center><p>2.5 三维正性表</p></center></h2>
-<p>  把同样的流程搬到四面体。</p>
-<p><strong>表 3　四面体等距节点的行和权重</strong></p>
+<p>  表里三个顶点轨道权重 $6.59\times10^{-4}$，边内点 $2.9\times10^{-3}$ 到 $5.0\times10^{-3}$，内部轨道到 $3.15\times10^{-2}$。</p>
+<p>  矩条件列到 $11$ 次：$78$ 个单项式，按 $S_3$ 对称性分组后独立条件少得多。$19$ 个未知量对几十个独立条件，系统超定，但对称性让它在最小二乘意义下有精确解。加上权重全正的约束，解出一组可用规则：</p>
+<p>  权重范围 $6.59\times10^{-4}$ 到 $0.0315$，全部为正；$78$ 个矩条件的最大残差 $2.8\times10^{-17}$；$P_7$ 的 Vandermonde 行列式 $1.5\times10^{-88}$（非零，无单值）；质量矩阵非对角元 $3.1\times10^{-13}$。四个数字分别对应：正性、求积次数、插值可行性、对角性。</p>
+<p>  为什么这能成？格点的节点位置被&quot;等距&quot;锁死，权重只能跟着受罪；对称轨道把位置也变成未知量，用位置去换次数。权重仍然是 $\int_K\varphi_i$，但在这组点上它们恰好全正。次数 $11$ 高于 $k=7$，对质量矩阵之外的积分（刚度、载荷）也是白赚。</p>
+<p>  正性不是&quot;解出来碰巧&quot;的。轨道参数在求解时被正性约束推着走：某条轨道的权重一旦趋负，最小二乘会把它的位置参数往&quot;基函数瓣更均衡&quot;的方向拉。最终解是&quot;矩残差最小 $+$ 权重全正&quot;的折中；不同的轨道型、不同的初值会收敛到不同的支，有的支全正、有的支带负权，选支靠正性判据。</p>
+<p>  构造流程可以脚本化，四步：（1）选轨道型，即几条 $1$ 点、$3$ 点、$6$ 点轨道；（2）把矩条件列到目标次数；（3）最小二乘加正性约束求解；（4）验 $V$ 可逆、矩残差、质量非对角。四步里任何一步失败，换一组轨道型重来。解不唯一，不同分支给出不同权重分布；正性是选支的判据，不是事后检查。</p>
+<h2 id="center-p-3-2-文献里的同一条路线-p-center"><center><p>3.2　文献里的同一条路线</p></center></h2>
+<p>  Cui–Zhang 的三角形 $7/8/9$ 阶与四面体 $4/5/6$ 阶质量集中单元<span class="hidden-anchor" id="referto_[6]"></span><sup class="reference"><a href="#referfrom_[6]">[6]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">CUI T, ZHANG W, ZHANG L B, et al. High order mass-lumping finite elements on simplexes[J]. Numerical Mathematics: Theory, Methods and Applications, 2017, 10(2): 331-350.</span><span class="reference-title">参考资料</span></span></span>、Mulder 的 $6$ 阶三角形单元<span class="hidden-anchor" id="referto_[7]"></span><sup class="reference"><a href="#referfrom_[7]">[7]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">MULDER W A. New triangular mass-lumped finite elements of degree six for wave propagation[J]. Progress in Electromagnetics Research, 2013, 141: 671-692.</span><span class="reference-title">参考资料</span></span></span>、Giraldo–Taylor 的 cubature 谱元<span class="hidden-anchor" id="referto_[8]"></span><sup class="reference"><a href="#referfrom_[8]">[8]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">GIRALDO F X, TAYLOR M A. A diagonal-mass-matrix triangular-spectral-element method based on cubature points[J]. Journal of Engineering Mathematics, 2007, 56(3): 307-322.</span><span class="reference-title">参考资料</span></span></span>，都是这条路线：放弃格点，把节点位置当作设计变量，用对称性把矩条件压到可解。它们的共同点不是&quot;阶数更高&quot;，而是&quot;点选得更好&quot;。</p>
+<p>  Cohen 的波动单元走的是另一条设计逻辑：先指定色散关系，再反推单元与质量集中规则<span class="hidden-anchor" id="referto_[9]"></span><sup class="reference"><a href="#referfrom_[9]">[9]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">COHEN G. Higher-Order Numerical Methods for Transient Wave Equations[M]. Berlin: Springer, 2002.</span><span class="reference-title">参考资料</span></span></span>。Worku 等把正内点的对称规则推到更高阶<span class="hidden-anchor" id="referto_[11]"></span><sup class="reference"><a href="#referfrom_[11]">[11]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">WORKU Z A, HICKEN J E, ZINGG D W. Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra[J]. Journal of Computational and Applied Mathematics, 2026, 472: 116782.</span><span class="reference-title">参考资料</span></span></span>，说明&quot;正权 $+$ 高次&quot;的构造空间还在扩大。</p>
+<p>  这些工作也说明，高阶质量集中不是&quot;理论上有、工程上没人用&quot;：二维的 36 点规则、三维的专门单元都有明确的规则表与验证数据；代价是每上一阶都要重新解一个非线性方程组，且不保证有正解。</p>
+<h2 id="center-p-3-3-分块求积：质量用节点规则，其余用高阶规则-p-center"><center><p>3.3　分块求积：质量用节点规则，其余用高阶规则</p></center></h2>
+<p>  如果目标只是&quot;其他积分更准&quot;，不必动质量矩阵。质量项用节点规则（对角、$N=\dim P_k$），刚度与载荷用高阶规则（点数可以多于 $\dim P_k$，例如 Dunavant 或 Keast 表里的规则）。两套规则各司其职，质量集中不受影响。DG 的 volume 积分常这么做：质量矩阵用 nodal 规则，通量项用更高次的求积。</p>
+<p>  这条路的优点是简单：不需要新规则表，只需要在装配时对不同项调用不同求积。例如 $P_1$ 质量集中配 $7$ 点 $5$ 次规则算载荷，或 $P_3$ 质量集中配 $19$ 点 $9$ 次规则算刚度。缺点是它不改善质量矩阵本身的精度——但质量矩阵的对角元 $w_i=\int\varphi_i$ 本来就精确，真正被牺牲的是非对角部分，而那部分由&quot;集中&quot;这个动作决定，与求积次数无关。</p>
+<h2 id="center-p-3-4-宏单元：把-h-用起来-p-center"><center><p>3.4　宏单元：把 $h$ 用起来</p></center></h2>
+<p>  要&quot;任何阶都正权&quot;，最稳的是把每个单元剖成子单纯形，子单元上用 $P_1$。$P_1$ 的顶点权重恒为 $1/6$，对角、正权、协调，全都有；精度靠子单元加密（$h$），不靠提阶（$p$）。代价是自由度随子单元数增长：整网格每加密一次，单元数乘 $4$，自由度约乘 $4$；单个三角形内部的子节点也要与邻居的边点对齐。</p>
+<p>  这条路的理论依据是 2.4 节的汇率：$h$ 加密的代价是线性的（每方向翻倍，总自由度乘 $4$），而 $p$ 提阶的代价是二次的，还要赌正性。对显式波动、超大区域，$h$ 加密加 $P_1$ 集中质量是最稳的组合。</p>
+<h2 id="center-p-3-5-怎么选-p-center"><center><p>3.5　怎么选</p></center></h2>
+<p><strong>表 4　目标与方法</strong></p>
 <table>
 <thead>
 <tr>
-<th>$k$</th>
-<th>$N$</th>
-<th>顶点权重</th>
-<th>其余权重</th>
-<th>$\min w_i$</th>
-<th>零权</th>
-<th>负权</th>
+<th>目标</th>
+<th>方法</th>
+<th>代价</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>4</td>
-<td>$1/24$</td>
-<td>—</td>
-<td>0.04167</td>
-<td>0</td>
-<td>0</td>
+<td>稳、快、任意网格</td>
+<td>$P_1$ 集中质量</td>
+<td>空间精度只有 $2$ 阶</td>
 </tr>
 <tr>
-<td>2</td>
-<td>10</td>
-<td>$-1/120$</td>
-<td>边中点 $1/30$</td>
-<td>−0.008333</td>
-<td>0</td>
-<td>4</td>
+<td>高阶 $+$ 对角质量</td>
+<td>36 点规则（二维）、Cui–Zhang（三维）</td>
+<td>规则表、每阶重新求解</td>
 </tr>
 <tr>
-<td>3</td>
-<td>20</td>
-<td>$1/240$</td>
-<td>面心 $3/80$，12 个边点 $0$</td>
-<td>−9.2e−18</td>
-<td>12</td>
-<td>0</td>
+<td>高阶积分、质量可对角</td>
+<td>分块求积</td>
+<td>两套求积、装配复杂</td>
 </tr>
 <tr>
-<td>4</td>
-<td>35</td>
-<td>负</td>
-<td>见正文</td>
-<td>−0.004762</td>
-<td>0</td>
-<td>10</td>
+<td>任意阶 $+$ 正权</td>
+<td>宏单元 $+$ $P_1$</td>
+<td>自由度按子单元增长</td>
+</tr>
+<tr>
+<td>$p$ 自适应</td>
+<td>不建议；改用 $h$</td>
+<td>悬挂节点、交界面处理</td>
 </tr>
 </tbody>
 </table>
-<p>  $k=1$：四个顶点，权重各 $1/24$，等于体积 $1/6$ 的四等分。这是三维唯一&quot;自然可行&quot;的阶数。</p>
-<p>  $k=2$：十个节点（四顶点加六边中点）。顶点 $-1/120$、边中点 $1/30$，权重和 $4\times(-1/120)+6\times(1/30)=1/6$，但四个负权让矩阵不定。</p>
-<p>  $k=3$：二十个节点（四顶点、十二边点、四面心）。顶点 $1/240$、面心 $3/80$、十二个边点恰好为零。质量矩阵有十二个零对角元。</p>
-<p>  $k=4$：三十五个节点，十个负权。</p>
-<p>  三维的规律比二维更&quot;干脆&quot;：$P_1$ 之后没有自然可行的阶数。原因在 3.6 节展开。</p>
-<h2 id="center-p-2-6-行和与节点求积何时重合-p-center"><center><p>2.6 行和与节点求积何时重合</p></center></h2>
-<p>  2.2 节已经证明：当求积对 $\varphi_i$（$k$ 次）精确时，行和集中与节点求积给出同一组权重。对表 1 中的 $P_1,P_3,P_5$，两者完全重合；对 $P_2$，两者都给出顶点零权。</p>
-<p>  重合的条件可以再放宽一点：只要求积对 $\varphi_i$ 精确，就有 $w_i=\int\varphi_i$；而节点求积的对角性是恒等的。所以&quot;行和&quot;与&quot;节点求积&quot;的差别，只体现在求积精度不足的场合——比如用低阶规则去装配高阶单元，或者用曲线单元上的近似权重。这时行和仍然保持行和，节点求积则可能失去精度。</p>
-<p>  实践建议：能用节点求积就用节点求积，因为它的对角性是精确的；只有在节点集不满足 $N=\dim P_k$ 时，才退回行和。</p>
-<h2 class="demoted-h1" id="center-p-③-深入：正性为什么会失败，精度为什么会掉-p-center"><center><p>③ 深入：正性为什么会失败，精度为什么会掉</p></center></h2>
-<blockquote>
-<p>这一部分写给想弄明白&quot;为什么&quot;的读者。所有结论都对应一个可复核的计算。</p>
-</blockquote>
-<h2 id="center-p-3-1-顶点权重的解析-p-center"><center><p>3.1 顶点权重的解析</p></center></h2>
-<p>  表 1 里最扎眼的一行是 $P_2$：三个顶点权重恰好为零。这不是数值巧合，而是可以手算出来的恒等式。</p>
-<p>  $P_2$ 的顶点基函数在顶点处为 1，在三条边的中点与另外两个顶点处为零。在参考三角形上，对应顶点 $(0,0)$ 的基函数是</p>
-<p>$$\varphi_{(0,0)}=(1-x-y)(1-2x-2y).$$</p>
-<p>  验证：在 $(0,0)$ 处，$(1)(1)=1$；在 $(1/2,0)$ 处，$(1/2)(1-1)=0$；在 $(0,1/2)$ 处同理；在 $(1/2,1/2)$ 处，$(0)(-1)=0$；在另外两个顶点处，第一个因子为零。六个节点全部对上。</p>
-<p>  现在积分。把它拆成两项：</p>
-<p>$$\int_T\varphi=\int_T(1-x-y)\thinspace\mathrm{d}A-2\int_T(x+y)(1-x-y)\thinspace\mathrm{d}A.$$</p>
-<p>  第一项是 $1/2$（三角形面积）。第二项：被积函数 $(x+y)(1-x-y)$ 在三角形上的积分等于 $1/4$——可以用重心坐标算，也可以用&quot;$x+y$ 在三角形上的分布&quot;算。于是</p>
-<p>$$\int_T\varphi=\frac12-2\cdot\frac14=0.$$</p>
-<p>  $P_3$ 的顶点基函数多了一个因子，正瓣更大，积分回到 $1/60$；$P_4$ 的负瓣重新占优，积分变成 $-1/90$。符号在奇偶阶之间来回摆，这是等距格点的对称性造成的。</p>
-<p>  三维的推导更直接。$P_2$ 四面体的顶点基函数只依赖 $s=x+y+z$：</p>
-<p>$$\varphi_{(0,0,0)}=(1-s)(1-2s).$$</p>
-<p>  它在 $s=0$（顶点）为 1，在 $s=1/2$（边中点）与 $s=1$（对面顶点）为零。四面体上 $s$ 的密度是 $3s^2$，所以</p>
-<p>$$\int_{T_3}\varphi\thinspace\mathrm{d}V =\int_0^1(1-s)(1-2s)\cdot3s^2\thinspace\mathrm{d}s =3\left(\frac13-\frac34+\frac25\right)=-\frac{1}{120}.$$</p>
-<p>  三项分别来自 $1$、$-3s$、$2s^2$：$1/3-3/4+2/5=-1/120$。负号来自 $2s^2$ 项在 $s$ 接近 1 时的贡献超过了前两项。二维的对应三项是 $1/2-2/3+1/3=1/6$（$P_1$）与 $1/2-1+1/2=0$（$P_2$），符号的摆动更温和。</p>
-<p>  这段推导解释了三件事。第一，$P_2$ 的零权是精确的，不是&quot;接近零&quot;；任何浮点实现都会得到 $10^{-17}$ 量级的残差，但它的数学值是零。第二，零权只出现在顶点，边中点的权重仍然是正的；质量矩阵的秩等于边中点的个数，$P_2$ 三角形的秩是 3。第三，三维的负号比二维早一阶出现，因为 $s$ 的密度 $3s^2$ 把权重推向了 $s$ 大的区域，而顶点基函数在 $s$ 大时为负。</p>
-<h2 id="center-p-3-2-正权拟合为什么救不了-P-2-p-center"><center><p>3.2 正权拟合为什么救不了 $P_2$</p></center></h2>
-<p>  一个自然的补救是：既然精确解有零权，那就放弃一点精确度，用正权做最小二乘。具体做法是把权重约束为正，最小化矩残差。</p>
-<p>  本文对 $P_2$ 三角形做了这个实验。结果：顶点权被迫取到 $5.7\times10^{-5}$（正的下界附近），边中点权约 $1/6$；二阶矩的残差 $8.2\times10^{-6}$，求积精确度掉到 $0$ 阶——连线性函数都不再精确。</p>
-<p>  这个结果说明：<strong>正性与精确度在 $P_2$ 上不可兼得</strong>。要正权，就得接受求积对线性函数都有误差，质量矩阵的对角元有 $O(h)$ 的偏差，特征值精度比 $P_1$ 还差；要精确度，就得接受零权，矩阵奇异。两条路都不可行，所以 $P_2$ 的自然节点集中质量在实践里不存在。</p>
-<p>  这也解释了为什么文献里的高阶质量集中单元都不是&quot;等距节点 $+$ 行和&quot;，而是&quot;专门设计的节点 $+$ 专门设计的权重&quot;：只有在节点位置上做文章，才能同时满足正性与精确度。</p>
-<h2 id="center-p-3-3-特征值：Rayleigh-商与阶数-p-center"><center><p>3.3 特征值：Rayleigh 商与阶数</p></center></h2>
-<p>  广义特征值问题 $Ku=\lambda Mu$ 的特征值可以写成 Rayleigh 商</p>
-<p>$$\lambda=\frac{u^{\top}Ku}{u^{\top}Mu}.$$</p>
-<p>  把 $M$ 换成 $M+\delta M$，一阶扰动是</p>
-<p>$$\delta\lambda\approx-\lambda\frac{u^{\top}\delta Mu}{u^{\top}Mu}.$$</p>
-<p>  这个公式说明：特征值的误差正比于质量矩阵的扰动在特征向量上的投影。对 $P_1$，$\delta M$ 的元素是 $O(h^2)$；对 $P_p$，一致质量的特征值误差是 $O(h^{2p})$，而集中质量的 $\delta M$ 仍然固定在 $O(h^2)$，所以误差被压到 $O(h^2)$ 量级。这就是&quot;高阶优势被抹平&quot;的机制。</p>
-<p>  实测（表 4）与这个图像一致，但有一个细节值得注意：$P_3$ 的集中质量并没有掉到 $O(h^2)$，而是约 $O(h^{4.5})$。原因是前几个光滑模态上，$\delta M$ 的领头项恰好抵消；Liang 与 Wang 的 $O(h^2)$ 是一般谱的上界<span class="hidden-anchor" id="referto_[3]"></span><sup class="reference"><a href="#referfrom_[3]">[3]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">LIANG L, WANG D. On convergence rate of finite element eigenvalue analysis with mass lumping by nodal quadrature[J]. Computational Mechanics, 1991, 8(4): 249-256.</span><span class="reference-title">参考资料</span></span></span>，具体到低模可以更快。工程上的含义是：不要用&quot;理论最坏阶&quot;去预测实际误差，要在自己的网格与模态上实测。</p>
-<p><strong>表 4　前四个特征值的最大相对误差（二维，单位正方形）</strong></p>
+<p>  一句话：<strong>要提精度，优先提 $h$；要提阶，先把点选对。</strong></p>
+<h2 class="demoted-h1" id="center-p-4-数值验证-p-center"><center><p>4　数值验证</p></center></h2>
+<p>  把上面的结构结论放到单位正方形上核对。网格是 $n\times n$ 个小正方形、每个剖成两个三角形；误差取前四个特征值 $|\lambda_h-\lambda|/\lambda$ 的最大值，参考值 $\lambda=(i^2+j^2)\pi^2$。</p>
+<p><strong>表 5　前四个特征值的最大相对误差</strong></p>
 <table>
 <thead>
 <tr>
@@ -543,31 +548,31 @@
 <tr>
 <td>$P_1$</td>
 <td>一致</td>
-<td>5.27e−1</td>
-<td>1.48e−1</td>
-<td>3.82e−2</td>
-<td>1.9</td>
+<td>$5.27\times10^{-1}$</td>
+<td>$1.48\times10^{-1}$</td>
+<td>$3.82\times10^{-2}$</td>
+<td>$1.9$</td>
 </tr>
 <tr>
 <td>$P_1$</td>
 <td>集中</td>
-<td>1.89e−1</td>
-<td>5.04e−2</td>
-<td>1.28e−2</td>
-<td>1.95</td>
+<td>$1.89\times10^{-1}$</td>
+<td>$5.04\times10^{-2}$</td>
+<td>$1.28\times10^{-2}$</td>
+<td>$1.95$</td>
 </tr>
 <tr>
 <td>$P_2$</td>
 <td>一致</td>
-<td>4.03e−2</td>
-<td>3.31e−3</td>
-<td>2.25e−4</td>
-<td>3.7</td>
+<td>$4.03\times10^{-2}$</td>
+<td>$3.31\times10^{-3}$</td>
+<td>$2.25\times10^{-4}$</td>
+<td>$3.7$</td>
 </tr>
 <tr>
 <td>$P_2$</td>
 <td>集中</td>
-<td>失败</td>
+<td>奇异</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -575,28 +580,24 @@
 <tr>
 <td>$P_3$</td>
 <td>一致</td>
-<td>1.92e−3</td>
-<td>3.45e−5</td>
-<td>5.47e−7</td>
-<td>5.9</td>
+<td>$1.92\times10^{-3}$</td>
+<td>$3.45\times10^{-5}$</td>
+<td>$5.47\times10^{-7}$</td>
+<td>$5.9$</td>
 </tr>
 <tr>
 <td>$P_3$</td>
 <td>集中</td>
-<td>7.33e−4</td>
-<td>2.79e−5</td>
-<td>1.50e−6</td>
-<td>4.5</td>
+<td>$7.33\times10^{-4}$</td>
+<td>$2.79\times10^{-5}$</td>
+<td>$1.50\times10^{-6}$</td>
+<td>$4.5$</td>
 </tr>
 </tbody>
 </table>
-<p>  $P_1$ 的集中质量比一致质量更准（$n=16$ 时 $1.28\times10^{-2}$ 对 $3.82\times10^{-2}$）。原因是集中质量的特征值偏低、一致质量的偏高，而低模的真值在两者之间；对这个网格，偏低的一侧更接近。这是 $P_1$ 的幸运，不是普遍规律。</p>
-<p>  $P_2$ 的集中质量直接失败：顶点零权让质量矩阵奇异，广义特征值问题不正定。</p>
-<p>  $P_3$ 的集中质量从 $5.9$ 阶掉到 $4.5$ 阶。<strong>掉了约 1.4 阶</strong>——对要求高阶精度的计算，这个损失足以抵消 $P_3$ 相对 $P_1$ 的收益。</p>
-<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/post/masslump/eig2d.png" alt="前四个特征值的相对误差：集中质量的斜率与一致质量接近，但常数更小；$P_3$ 的集中质量在 $n\ge8$ 后与一致质量贴合"></p>
-<h2 id="center-p-3-4-波动：CFL、相位与色散-p-center"><center><p>3.4 波动：CFL、相位与色散</p></center></h2>
-<p>  显式中心差分的稳定条件是 $\Delta t\le2/\sqrt{\lambda_{\max}}$。集中质量的 $\lambda_{\max}$ 比一致质量小，所以时间步可以放大。表 5 是二维波动的实测。</p>
-<p><strong>表 5　二维波动：稳定步长与误差（$T=0.5$）</strong></p>
+<p>  $P_1$ 的集中质量比一致质量更准（$n=16$ 时 $1.28\times10^{-2}$ 对 $3.82\times10^{-2}$），这与&quot;$P_1$ 不损失收敛阶&quot;的经典结论一致<span class="hidden-anchor" id="referto_[1]"></span><sup class="reference"><a href="#referfrom_[1]">[1]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">FRIED I, MALKUS D S. Finite element mass matrix lumping by numerical integration with no convergence rate loss[J]. International Journal of Solids and Structures, 1975, 11(4): 461-466.</span><span class="reference-title">参考资料</span></span></span>。$P_2$ 的集中质量直接奇异：顶点零权让质量矩阵不可逆。$P_3$ 的集中质量把实测阶从 $5.9$ 压到 $4.5$——掉了约 $1.4$ 阶，正好对应&quot;权重被迫、$2k$ 次条件不满足&quot;的那部分误差。这与 Liang–Wang 的一般上界一致：节点求积的一般情形只有 $O(h^2)$，低模可以更快，但回不到 $P_3$ 的 $6$ 阶<span class="hidden-anchor" id="referto_[2]"></span><sup class="reference"><a href="#referfrom_[2]">[2]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">LIANG L, WANG D. On convergence rate of finite element eigenvalue analysis with mass lumping by nodal quadrature[J]. Computational Mechanics, 1991, 8(4): 249-256.</span><span class="reference-title">参考资料</span></span></span>。</p>
+<p>  波动问题更能看出差别。取 $u_{tt}=\Delta u$，单位正方形，齐次 Dirichlet，初值 $\sin\pi x\sin\pi y$，精确解 $\cos(\sqrt2\pi t)\sin\pi x\sin\pi y$，算到 $T=0.5$。</p>
+<p><strong>表 6　二维波动：稳定步长与 $L^2$ 误差</strong></p>
 <table>
 <thead>
 <tr>
@@ -604,7 +605,6 @@
 <th>质量</th>
 <th>$\lambda_{\max}$</th>
 <th>$\Delta t$</th>
-<th>步数</th>
 <th>$L^2$ 误差</th>
 </tr>
 </thead>
@@ -612,520 +612,55 @@
 <tr>
 <td>$16^2$</td>
 <td>集中</td>
-<td>2028</td>
-<td>0.0355</td>
-<td>14</td>
-<td>5.0e−4</td>
+<td>$2028$</td>
+<td>$0.0355$</td>
+<td>$5.0\times10^{-4}$</td>
 </tr>
 <tr>
 <td>$16^2$</td>
 <td>一致</td>
-<td>6467</td>
-<td>0.0199</td>
-<td>25</td>
-<td>4.7e−3</td>
+<td>$6467$</td>
+<td>$0.0199$</td>
+<td>$4.7\times10^{-3}$</td>
 </tr>
 <tr>
 <td>$32^2$</td>
 <td>集中</td>
-<td>8172</td>
-<td>0.0177</td>
-<td>28</td>
-<td>1.3e−4</td>
+<td>$8172$</td>
+<td>$0.0177$</td>
+<td>$1.3\times10^{-4}$</td>
 </tr>
 <tr>
 <td>$32^2$</td>
 <td>一致</td>
-<td>26320</td>
-<td>0.00986</td>
-<td>50</td>
-<td>1.2e−3</td>
+<td>$26320$</td>
+<td>$0.00986$</td>
+<td>$1.2\times10^{-3}$</td>
 </tr>
 </tbody>
 </table>
-<p>  $\lambda_{\max}$ 的比值约 $3.2$，时间步的比值 $\sqrt{3.2}\approx1.79$。单模初值下，集中质量的相位误差也小一个量级：同样算到 $T=0.5$，集中质量用 14 步、误差 $5.0\times10^{-4}$，一致质量用 25 步、误差 $4.7\times10^{-3}$。</p>
-<p>  但这不是&quot;集中质量总是更准&quot;。单模初值只激发最低模态，而最低模态恰好是集中质量误差更小的那一支。把模态编号拉长（表 6），会看到分叉。</p>
-<p><strong>表 6　$n=16$ 时前八个模态的相对特征值误差</strong></p>
-<table>
-<thead>
-<tr>
-<th>模态</th>
-<th>$P_1$ 一致</th>
-<th>$P_1$ 集中</th>
-<th>$P_3$ 一致</th>
-<th>$P_3$ 集中</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>9.65e−3</td>
-<td>3.21e−3</td>
-<td>8.60e−9</td>
-<td>5.28e−8</td>
-</tr>
-<tr>
-<td>2</td>
-<td>1.66e−2</td>
-<td>1.09e−2</td>
-<td>8.79e−8</td>
-<td>1.50e−6</td>
-</tr>
-<tr>
-<td>3</td>
-<td>2.60e−2</td>
-<td>1.09e−2</td>
-<td>1.35e−7</td>
-<td>3.43e−8</td>
-</tr>
-<tr>
-<td>4</td>
-<td>3.82e−2</td>
-<td>1.28e−2</td>
-<td>5.47e−7</td>
-<td>6.23e−7</td>
-</tr>
-<tr>
-<td>5</td>
-<td>3.81e−2</td>
-<td>2.60e−2</td>
-<td>7.36e−7</td>
-<td>6.81e−6</td>
-</tr>
-<tr>
-<td>6</td>
-<td>3.90e−2</td>
-<td>2.60e−2</td>
-<td>7.37e−7</td>
-<td>6.81e−6</td>
-</tr>
-<tr>
-<td>7</td>
-<td>4.40e−2</td>
-<td>2.37e−2</td>
-<td>1.51e−6</td>
-<td>7.82e−6</td>
-</tr>
-<tr>
-<td>8</td>
-<td>7.56e−2</td>
-<td>2.37e−2</td>
-<td>2.86e−6</td>
-<td>4.10e−6</td>
-</tr>
-</tbody>
-</table>
-<p>  $P_1$ 的集中质量在所有列出的模态上都更准；$P_3$ 的集中质量在低模尚可，从第 2、5 模起明显变差，最多差两个数量级。</p>
-<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/post/masslump/spec.png" alt="模态误差：$P_1$ 集中质量在全模态更准，$P_3$ 集中质量只在低模接近、高模差一个量级以上"><strong>&quot;集中质量在低模更好&quot;只对 $P_1$ 成立；对 $P_3$，低模的优势很快被高模的劣势抵消。</strong> 这张表对波动仿真的含义是：初值只含最低几个模态时，$P_1$ 集中质量划算；初值含丰富高模时，集中质量的色散误差会在长时积分中累积。Mullen 与 Belytschko 的色散分析给出同样的结论<span class="hidden-anchor" id="referto_[2]"></span><sup class="reference"><a href="#referfrom_[2]">[2]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">MULLEN R, BELYTSCHKO T. Dispersion analysis of finite element semidiscretizations of the two-dimensional wave equation[J]. International Journal for Numerical Methods in Engineering, 1982, 18(1): 11-29.</span><span class="reference-title">参考资料</span></span></span>：$kh$ 较小时两条曲线重合，$kh$ 增大后分叉。</p>
-<h2 id="center-p-3-5-条件数、舍入与并行-p-center"><center><p>3.5 条件数、舍入与并行</p></center></h2>
-<p>  对角质量矩阵的条件数是 $\max w_i/\min w_i$；一致质量矩阵的条件数在网格加密时趋于常数。表 7 是 $8\times8$ 网格的实测。</p>
-<p><strong>表 7　质量矩阵的条件数（二维，$8\times8$ 网格）</strong></p>
-<table>
-<thead>
-<tr>
-<th>单元</th>
-<th>集中质量</th>
-<th>一致质量</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$P_1$</td>
-<td>6.00</td>
-<td>14.07</td>
-</tr>
-<tr>
-<td>$P_2$</td>
-<td>负权，失效</td>
-<td>23.57</td>
-</tr>
-<tr>
-<td>$P_3$</td>
-<td>13.50</td>
-<td>30.93</td>
-</tr>
-</tbody>
-</table>
-<p>  集中质量的条件数大约是一致质量的一半，且与网格无关。对显式推进，真正的收益不是条件数，而是每步从&quot;解一个稀疏系统&quot;变成&quot;逐点除法&quot;；对 $10^8$ 个自由度、$10^4$ 步的仿真，这是&quot;能算&quot;与&quot;不能算&quot;的差别。</p>
-<p>  负权会放大舍入误差：求积和的条件数 $\sum|w_i|/\sum w_i$ 是衡量指标。$P_4$ 三角形的这个比值是 $1.36$，36 点规则是 $1.02$；负权规则的比值可以到 $2$ 以上。双精度下这不是致命问题；单精度或 GPU 上的低精度累加要慎用。</p>
-<h2 id="center-p-3-6-三维为什么更难-p-center"><center><p>3.6 三维为什么更难</p></center></h2>
-<p>  三维的失败不是&quot;二维的延续&quot;，而是三个因素叠加。</p>
-<p>  第一，顶点基函数的负瓣更重。$P_2$ 二维恰好抵消为零，三维直接变负（$-1/120$）；$P_3$ 的十二个边点又恰好为零。二维的符号摆动在奇偶阶之间，三维的摆动更剧烈。</p>
-<p>  第二，边界上的节点比例更高。二维的边界是一维的，三维的边界是二维的；同样阶数下，落在面与边上的节点更多，边界基函数的积分更容易失衡。$P_3$ 四面体的二十个节点里，十二个在边上、四个在面上，只有重心是内点——内点太少，权重无法&quot;摊平&quot;边界上的正负。</p>
-<p>  第三，没有 36 点那样的&quot;巧合&quot;。二维 $P_7$ 的维数 36 恰好允许一组 8 轨道、19 参数的对称规则；三维 $P_4$ 的维数是 35，对称轨道的参数与矩条件匹配后没有全正解。要在三维做高阶集中，必须放弃等距格点，用专门设计的节点与权重（Cui–Zhang 的 4/5/6 阶、Worku 等的正内点规则<span class="hidden-anchor" id="referto_[9]"></span><sup class="reference"><a href="#referfrom_[9]">[9]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">WORKU Z A, HICKEN J E, ZINGG D W. Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra[J]. Journal of Computational and Applied Mathematics, 2026, 472: 116782.</span><span class="reference-title">参考资料</span></span></span>）。</p>
-<p>  这也解释了为什么三维质量集中单元在文献里比二维少得多：不是没人做，而是每上一阶都要重新解一个非线性方程组，且不保证有正解。</p>
-<h2 class="demoted-h1" id="center-p-④-拓展：构造、谱元、文献与边界-p-center"><center><p>④ 拓展：构造、谱元、文献与边界</p></center></h2>
-<blockquote>
-<p>这一部分写给要把质量集中用进代码、或者想顺着文献往下读的读者。</p>
-</blockquote>
-<h2 id="center-p-4-1-构造配方：五步-p-center"><center><p>4.1 构造配方：五步</p></center></h2>
-<p>  把前面的分析整理成一份可以照着做的流程。它不是&quot;最优算法&quot;，而是&quot;不会出错的最小流程&quot;：每一步都有一个可检查的判据，任何一步不通过就停下来，不要硬着头皮往下走。</p>
-<p>  <strong>第一步，选节点。</strong> 目标是 $N=\dim P_k$ 个对 $P_k$ 无单值的点。最省事的是等距格点，但它在偶数阶会给出零权或负权；更好的是对称轨道的并集（36 点规则就是八条轨道），或者数值优化出来的 Fekete 点。选完之后先算 Vandermonde 矩阵的行列式或条件数；行列式为零说明节点退化，条件数过大说明插值对舍入敏感，后面的权重方程也会跟着病态。</p>
-<p>  <strong>第二步，解权重。</strong> 解 $V^{\top}w=m$。右端是精确有理数矩，左端是双精度矩阵；解的误差主要由 $V$ 的条件数决定。对 36 点规则，$V$ 的行列式是 $1.5\times10^{-88}$，看起来很小，但条件数在 $10^6$ 量级，双精度足够。解完之后不要只看权重和是否等于面积，那只能说明常数矩对了；要逐阶检查矩残差。</p>
-<p>  <strong>第三步，判正性。</strong> 看 $\min w_i$。若为负或零，先不要放弃：可以换一组节点（对称性更强、分布更均匀），可以放松精确度（只要求 $k-1$ 阶），可以增加节点做超定拟合。三条补救各有代价：换节点要重新算表，放松精确度会让质量矩阵的对角元有 $O(h)$ 偏差，增加节点会破坏&quot;节点 $=$ 求积点&quot;的对角性推导。没有一条能&quot;免费&quot;把零权变成正权——$P_2$ 的正权最小二乘实验已经证明了这一点。</p>
-<p>  <strong>第四步，验精确度。</strong> 用精确有理数算矩，逐单项式核对；记录实际达到的阶数与最大残差。不要用&quot;权重和等于面积&quot;代替这一步：它只检查了 $0$ 阶矩。也不要只检查几个随机点：对称性会让某些单项式的误差互相抵消，必须逐项检查。</p>
-<p>  <strong>第五步，验特征值。</strong> 在单位正方形或立方体上算前几个特征值，与解析值比较。这一步检查的是&quot;集中质量有没有把目标阶数吃掉&quot;。$P_1$ 的误差应该与一致质量同阶；$P_3$ 的误差会掉阶；$P_2$ 会直接失败。若特征值误差比预期大一两个数量级，回到第三步检查权重。</p>
-<p>  这五步的顺序不能颠倒：先选点、再解权重、再判正性，是因为正性失败时你需要知道是&quot;点不好&quot;还是&quot;权重方程病态&quot;；先验精确度、再验特征值，是因为矩残差是局部量，特征值是全局量，前者更容易定位问题。</p>
-<h2 id="center-p-4-2-谱元与求积元-p-center"><center><p>4.2 谱元与求积元</p></center></h2>
-<p>  谱元方法在张量积单元上用 Gauss–Legendre–Lobatto 点，节点与求积点重合，质量矩阵天然对角。一维区间上，$P_k$ 的 GLL 点有 $k+1$ 个，权重全正，质量矩阵对角且正定；二维矩形用张量积，性质照搬。这套构造之所以在区间上&quot;免费&quot;，是因为 GLL 点同时是 Legendre 多项式的零点与积分节点，两个性质在一维恰好重合。</p>
-<p>  三角形没有这样的点集。GLL 的张量积结构在三角形上不存在；要把谱元的精度带过来，只能换一条路：用一组专门设计的求积点作为节点，构造对角质量矩阵。这就是&quot;求积元&quot;（cubature element）。Giraldo 与 Taylor 在 2007 年给出的三角谱元是这条路的代表<span class="hidden-anchor" id="referto_[5]"></span><sup class="reference"><a href="#referfrom_[5]">[5]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">GIRALDO F X, TAYLOR M A. A diagonal-mass-matrix triangular-spectral-element method based on cubature points[J]. Journal of Engineering Mathematics, 2007, 56(3): 307-322.</span><span class="reference-title">参考资料</span></span></span>：他们用 cubature 点构造对角质量矩阵，把谱元的高阶精度带到三角形上，代价是节点不再是 GLL 点，质量矩阵的对角性依赖 cubature 规则的特殊结构。</p>
-<p>  36 点规则可以看作这条路线在 $P_7$ 上的一个具体实现。它的节点是八条对称轨道的并集，求积是 11 阶，质量矩阵对角且正定。与 GLL 的差别在于：GLL 的节点与权重由 Legendre 多项式的零点给出，有统一的公式；36 点规则没有统一公式，每一阶都要单独解非线性方程组。这就是&quot;单纯形上的谱元&quot;至今没有成为标准工具的原因。</p>
-<p>  从实现角度看，求积元的装配与本文的节点求积完全一样：算参考权重、乘 Jacobian、散射到对角。差别只在&quot;节点表从哪里来&quot;：GLL 可以现算，36 点规则要查表。</p>
-<h2 id="center-p-4-3-波动单元与色散优化-p-center"><center><p>4.3 波动单元与色散优化</p></center></h2>
-<p>  另一条路线不追求&quot;插值节点&quot;，而是直接为波动方程设计质量集中单元。Mulder 在 2013 年给出的 6 阶三角形单元是代表<span class="hidden-anchor" id="referto_[7]"></span><sup class="reference"><a href="#referfrom_[7]">[7]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">MULDER W A. New triangular mass-lumped finite elements of degree six for wave propagation[J]. Progress in Electromagnetics Research, 2013, 141: 671-692.</span><span class="reference-title">参考资料</span></span></span>：它不要求节点数等于 $\dim P_6$，而是用一组专门的质量集中规则，让质量矩阵在离散层面成为对角（或块对角），同时优化色散关系。Cohen 的专著系统总结了这类<span class="hidden-anchor" id="referto_[4]"></span><sup class="reference"><a href="#referfrom_[4]">[4]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">COHEN G. Higher-Order Numerical Methods for Transient Wave Equations[M]. Berlin: Springer, 2002.</span><span class="reference-title">参考资料</span></span></span>&quot;波动单元&quot;的构造与色散分析，是这条线的标准参考。</p>
-<p>  两条路线的区别在目标函数。求积元优化&quot;积分精度&quot;：求积对尽可能高次的多项式精确，质量矩阵的对角元尽量准。波动单元优化&quot;色散误差&quot;：在目标波数范围内让离散相速度尽量接近真值，允许积分精度略低。对长时波动仿真，后者往往更有效；对一般 PDE，前者更通用。</p>
-<p>  这也解释了为什么文献里的&quot;质量集中单元&quot;有两套表：一套按积分阶数排（Dunavant、Keast、Zhang–Cui–Liu），一套按波动色散排（Mulder、Cohen）。两套表不能混用：前者的节点数等于 $\dim P_k$，后者的节点数不一定；前者的质量矩阵对角性来自插值，后者的对角性来自专门构造。</p>
-<h2 id="center-p-4-4-p-自适应与悬挂节点-p-center"><center><p>4.4 $p$ 自适应与悬挂节点</p></center></h2>
-<p>  $p$ 自适应要求不同单元用不同的多项式阶数。质量集中在这里多了一条约束：每个单元的节点集必须与它的阶数匹配，且相邻单元共享的面上节点要一致。对 $P_1/P_2$ 混用，共享面上的节点数不同：$P_1$ 的面上只有两个顶点，$P_2$ 的面上还有边中点；集中质量的装配需要&quot;悬挂节点&quot;处理，否则面上的质量会重复或丢失。</p>
-<p>  对高阶，问题更大：36 点单元的面上有若干边点，低阶单元的面上没有对应的点；两种单元的交界面既不能简单拼接，也不能简单平均。工程上的常见做法是：要么全体单元用同一个阶数，要么用&quot;$h$ 自适应 $+$ 固定 $p$&quot;，避免真正的 $p$ 混合。这也是为什么 $p$ 自适应在波动仿真里不如在椭圆问题里流行。</p>
-<p>  一个折中方案是&quot;分层 $p$ 自适应&quot;：用嵌套的节点集（比如 $P_1$ 的节点是 $P_2$ 节点的子集），让不同阶数的单元共享面上的低阶节点。这套做法在谱元里有成熟实现，但在单纯形上需要重新设计节点集，目前还没有标准方案。</p>
-<h2 id="center-p-4-5-文献脉络-p-center"><center><p>4.5 文献脉络</p></center></h2>
-<p>  质量集中的历史可以分成四段，每一段解决一个不同的问题。</p>
-<p>  <strong>第一段是 1970 年代：证明&quot;不掉阶&quot;。</strong> Fried 与 Malkus 在 1975 年证明：对线性单元，数值积分集中质量不损失收敛阶。这个结论给 $P_1$ 的集中质量提供了理论背书，也让&quot;集中 $=$ 便宜且无害&quot;成为工程界的默认印象。今天回看，这个结论的适用范围比当时想象的窄：它只对 $P_1$ 成立，对 $P_2$ 及以上不成立。</p>
-<p>  <strong>第二段是 1980 年代：色散分析。</strong> Mullen 与 Belytschko 在 1982 年系统分析二维波动方程的有限元半离散色散，指出集中与一致质量的色散曲线在 $kh$ 较大时明显不同。此后，&quot;集中质量适合显式波动&quot;成为共识，但&quot;高阶是否值得集中&quot;仍无定论。这一段的贡献是把&quot;精度&quot;从&quot;特征值误差&quot;扩展到&quot;色散关系&quot;，让工程界意识到：集中质量的误差不是单一的标量，而是随波数变化的曲线。</p>
-<p>  <strong>第三段是 1990 年代：高阶的代价。</strong> Liang 与 Wang 在 1991 年给出节点求积集中质量的特征值收敛率：一般情形只有 $O(h^2)$。这把&quot;高阶集中&quot;从&quot;可能可行&quot;拉回到&quot;需要专门构造&quot;。这一段的结论今天仍然是判据：如果你的单元是 $P_3$，集中质量的特征值精度不会超过 $O(h^2)$ 的量级（低模可能更快，但一般谱不会）。</p>
-<p>  <strong>第四段是 2000 年代至今：专门构造。</strong> Giraldo–Taylor 的求积元、Cohen 的波动单元、Mulder 的 6 阶单元、Cui–Zhang 的 7/8/9 阶三角形与 4/5/6 阶四面体<span class="hidden-anchor" id="referto_[8]"></span><sup class="reference"><a href="#referfrom_[8]">[8]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">CUI T, ZHANG W, ZHANG L B, et al. High order mass-lumping finite elements on simplexes[J]. Numerical Mathematics: Theory, Methods and Applications, 2017, 10(2): 331-350.</span><span class="reference-title">参考资料</span></span></span>、Worku 等的正内点规则，构成一条&quot;为质量集中设计节点与权重&quot;的路线。这条路线的最新进展仍然活跃：2026 年的工作把正内点规则推到更高阶，说明&quot;高阶、正权、可集中&quot;的规则仍有构造空间。</p>
-<p>  贯穿四段的主线是同一个矛盾：<strong>对角性免费，正性与精度不免费</strong>。$P_1$ 之所以&quot;免费&quot;，是因为它的顶点基函数全正、权重全正、特征值误差与一致质量同阶；阶数一高，这三条同时变紧。理解这一点，就不会再问&quot;为什么不能直接对 $P_3$ 做行和集中&quot;——行和给出的就是那组带负权的数。</p>
-<h2 id="center-p-4-6-五个常见误区-p-center"><center><p>4.6 五个常见误区</p></center></h2>
-<p>  <strong>误区一：&quot;集中质量总是更准&quot;。</strong> 这只对 $P_1$ 的低模成立。$P_3$ 的集中质量在高模上比一致质量差两个数量级；把它用在含高模的初值上，误差会更大。</p>
-<p>  <strong>误区二：&quot;行和集中和节点求积是两件事&quot;。</strong> 当求积对基函数精确时，两者给出同一组权重；当求积不精确时，行和保持行和、节点求积失去精度。它们不是两种技巧，而是同一个对象的两种看法。</p>
-<p>  <strong>误区三：&quot;零权只是数值上很小&quot;。</strong> $P_2$ 的零权是精确的代数零，任何浮点实现都会得到 $10^{-17}$ 量级的残差，但它的数学值是零。把 $10^{-17}$ 当成&quot;可以忽略&quot;，会让质量矩阵的条件数爆掉。</p>
-<p>  <strong>误区四：&quot;高阶集中只要节点够多就行&quot;。</strong> 节点数必须等于 $\dim P_k$；多了，插值基函数不唯一，对角性推导失效；少了，插值本身不唯一。36 点规则之所以是 36 点，是因为 $\dim P_7=36$，不是因为&quot;36 是个好数字&quot;。</p>
-<p>  <strong>误区五：&quot;三维和二维差不多&quot;。</strong> 三维从 $P_2$ 起就失败，二维至少到 $P_3,P_5$ 还能用；三维的高阶集中需要专门构造，二维有 36 点这样的自然例外。把二维的经验直接搬到三维，会在 $P_2$ 上撞墙。</p>
-<p>  <strong>误区六：&quot;集中质量只是把矩阵换成对角，所以误差应该很小&quot;。</strong> 对角化本身不引入误差；误差来自&quot;用这组权重的求积去代替精确积分&quot;。$P_2$ 的零权不是&quot;对角化的副作用&quot;，而是&quot;用顶点值去近似顶点基函数的积分&quot;这个近似的精确结果。理解这一点，就不会把零权当成&quot;实现 bug&quot;。</p>
-<p>  <strong>误区七：&quot;权重和为面积就说明权重是对的&quot;。</strong> 权重和只检查 $0$ 阶矩；$P_4$ 三角形的权重和也是面积（$1/2$），但它有负权。检查权重必须逐阶核对矩，或者至少核对 $1$ 阶、$2$ 阶矩。</p>
-<h2 id="center-p-4-7-结论与边界-p-center"><center><p>4.7 结论与边界</p></center></h2>
-<p>  把全文压缩成一张表：</p>
-<p><strong>表 8　单纯形上质量集中的可行边界</strong></p>
-<table>
-<thead>
-<tr>
-<th>维度</th>
-<th>$P_1$</th>
-<th>$P_2$</th>
-<th>$P_3$</th>
-<th>$P_4$</th>
-<th>$P_5$</th>
-<th>$P_7$（36 点）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>三角形</td>
-<td>✅</td>
-<td>❌ 零权</td>
-<td>✅ 但掉阶</td>
-<td>❌ 负权</td>
-<td>✅ 但掉阶</td>
-<td>✅（11 阶）</td>
-</tr>
-<tr>
-<td>四面体</td>
-<td>✅</td>
-<td>❌ 负权</td>
-<td>❌ 零权</td>
-<td>❌ 负权</td>
-<td>—</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p>  四条可操作的结论。</p>
-<p>  第一，$P_1$ 放心集中。二维与三维都正权；特征值与波动误差不升反降；时间步可放大 1.8 倍。这是显式波动计算默认用 $P_1$ 集中质量的原因。</p>
-<p>  第二，$P_2$ 不要用自然节点集中。二维顶点零权、三维顶点负权；行和集中同样失效；正权拟合会牺牲精确度。$P_2$ 的质量集中只有&quot;专门构造&quot;一条路。</p>
-<p>  第三，$P_3$ 以上看维度。二维的 $P_3,P_5$ 与 36 点 $P_7$ 可用，但集中质量把特征值的实测阶从约 $5.9$ 压到约 $4.5$；三维的自然节点集从 $P_2$ 起全部失败，高阶必须用专门构造的节点与权重。</p>
-<p>  第四，36 点规则是二维的例外。它同时是 $P_7$ 插值节点集与 11 阶积分规则，权重全正、质量矩阵对角且正定；代价是每单元 36 个自由度与一张需要维护的规则表。</p>
-<p>  <strong>边界</strong>：本文只讨论常系数、仿射单元；曲线单元、变系数质量矩阵、$p$ 自适应下的集中策略都未覆盖。36 点规则的高阶矩条件最小二乘解不唯一，本文取的是残差最小、权重全正的那一支；不同分支可能给出不同的权重分布。三维的高阶集中（Cui–Zhang 的 4/5/6 阶）本文只引用、未逐条复现，这是后续工作。</p>
-<p>  <strong>怎么选</strong>：若要一个“无脑默认”，二维与三维都用 $P_1$ 集中质量；它正权、稳定、时间步大、实现简单，绝大多数工程问题够用。若嫌 $P_1$ 的空间精度不够，先把网格加密一档，再考虑升阶；升阶的收益在集中质量下会打折，加密网格的收益是确定的。若确实需要高阶（比如每波长精度要求高、或者要算高阶模态），二维用 36 点规则的 $P_7$，三维用 Cui–Zhang 的专门单元；这两条路都需要查表与逐阶核验，不能“顺手就上”。若只是想在 $P_2$ 上省一点，直接放弃——$P_2$ 的集中质量在二维与三维都不可用，为它花的任何功夫都不如换 $P_1$ 加密网格。</p>
-<h2 id="center-p-4-8-术语表-p-center"><center><p>4.8 术语表</p></center></h2>
-<p>  <strong>一致质量矩阵</strong>：$M_{ij}=\int\varphi_i\varphi_j$，非对角，精度高，求逆贵。</p>
-<p>  <strong>集中质量矩阵</strong>：对角矩阵，每步逐点除法，精度取决于构造。</p>
-<p>  <strong>行和集中</strong>：$M^{\mathrm{row}}_{ii}=\sum_jM_{ij}$，保持行和，可能非正定。</p>
-<p>  <strong>节点求积</strong>：求积点 $=$ 插值节点，质量矩阵对任意权重对角。</p>
-<p>  <strong>行和权重</strong>：$w_i=\int\varphi_i$，由 $V^{\top}w=m$ 解出。</p>
-<p>  <strong>正性</strong>：$\min w_i&gt;0$；零权奇异，负权不定。</p>
-<p>  <strong>36 点规则</strong>：$P_7$ 的插值节点集，同时是 11 阶积分规则，权重全正。</p>
-<p>  <strong>CFL 条件</strong>：$\Delta t\le2/\sqrt{\lambda_{\max}}$，显式中心差分的稳定条件。</p>
-<p>  <strong>谱半径</strong>：$\lambda_{\max}$ 的平方根；显式步长与它成反比，集中质量把它压小。</p>
-<p>  <strong>色散关系</strong>：离散频率与波数的关系；集中质量的误差在 $kh$ 较大时显现，一致质量在 $kh$ 较小时误差更大。</p>
-<p>  <strong>悬挂节点</strong>：$p$ 自适应或 $h$ 自适应中，相邻单元节点数不匹配时多出来的节点；集中质量在悬挂节点处需要特殊分配。</p>
-<h2 class="demoted-h1" id="center-p-附录-A-一个完整的装配例子-p-center"><center><p>附录 A　一个完整的装配例子</p></center></h2>
-<p>  把 1.3 节的手算推广到一整块网格。取单位正方形，剖成 $n\times n$ 个小正方形，每个小正方形沿对角线剖成两个三角形，共 $2n^2$ 个单元。节点是网格的顶点，自由度是顶点上的函数值。</p>
-<p>  装配分三步。第一步，遍历单元。对每个三角形，取它的三个顶点坐标，算仿射映射的 Jacobian</p>
-<p>$$J=\begin{pmatrix}x_1-x_0&amp;x_2-x_0\\y_1-y_0&amp;y_2-y_0\end{pmatrix},$$</p>
-<p>  行列式的绝对值等于三角形面积的二倍。第二步，算参考权重。$P_1$ 的参考权重是 $(1/6,1/6,1/6)$，乘以 $|\det J|$ 得到物理单元上的三个权重；把这三个数加到全局对角矩阵对应的三个位置。第三步，处理边界。Dirichlet 节点不需要特殊处理：它的对角元保留，右端项置零，求解时把该行该列划掉。</p>
-<p>  整个过程没有矩阵-矩阵乘、没有稀疏结构、没有排序；对 $2n^2$ 个单元，复杂度是 $O(n^2)$，常数是几次乘加。一致质量的装配则要算 $3\times3$ 的局部矩阵并做稀疏散射，常数大一个量级。</p>
-<p>  装配完成后，检查两个量。第一，对角元之和等于区域面积（本例为 $1$）；第二，每个对角元为正。前者检查&quot;质量守恒&quot;，后者检查&quot;正性&quot;。两个检查都通过，才能进入时间推进。</p>
-<p>  时间推进的步长由 $\lambda_{\max}$ 决定。对 $P_1$ 三角形，$\lambda_{\max}\approx8/h^2$：$n=16$ 时 $h=1/16$，$8/h^2=2048$，实测 2028，吻合。步长 $\Delta t=0.8\cdot2/\sqrt{2028}\approx0.0355$，与表 5 一致。这个估计式对结构化网格够用；对非结构化网格，用幂迭代估 $\lambda_{\max}$ 更稳。</p>
-<h2 class="demoted-h1" id="center-p-附录-B-36-点规则的方程数与最小二乘-p-center"><center><p>附录 B　36 点规则的方程数与最小二乘</p></center></h2>
-<p>  为什么 19 个未知量能精确满足几十个矩条件？答案是对称性把独立条件数压下来了。</p>
-<p>  次数不超过 11 的单项式共有 $78$ 个。但 36 点规则对 $S_3$ 对称，矩条件也按 $S_3$ 的不可约表示分组；同一组内的条件线性相关。独立条件的数目等于&quot;对称多项式的个数&quot;，远小于 78。19 个未知量（8 个权重加 11 个位置参数）恰好覆盖这些独立条件，所以系统有精确解。</p>
-<p>  最小二乘的残差不是零，而是 $2.8\times10^{-17}$——这是双精度的舍入底线。若用精确有理数解这个非线性系统，残差可以到零；但节点位置是无理数，精确解只能用高精度算术逼近。工程上，双精度的 $10^{-17}$ 已经足够：它比质量矩阵的条件数（$10^6$ 量级）小十几个数量级。</p>
-<p>  另一个值得注意的量是 Vandermonde 行列式 $1.5\times10^{-88}$。它看起来&quot;接近零&quot;，但这是 36 阶矩阵在参考三角形上的自然尺度；关键是条件数，而不是行列式。条件数在 $10^6$ 量级，意味着权重的相对误差被放大 $10^6$ 倍；双精度的 $10^{-16}$ 舍入被放大到 $10^{-10}$，仍然远小于物理误差。</p>
-<p>  这也解释了为什么 36 点规则的表通常给到 7 位有效数字：再多的位数在双精度下没有意义，除非同时给出高精度的节点位置。本文的权重给到 6 位，位置给到 4 位；若要复现到机器精度，需要用最小二乘重新细化，而不是抄表。</p>
-<h2 class="demoted-h1" id="center-p-附录-C-二维波动的完整算例-p-center"><center><p>附录 C　二维波动的完整算例</p></center></h2>
-<p>  取 $u_{tt}=\Delta u$，区域 $(0,1)^2$，齐次 Dirichlet，初值 $u_0=\sin\pi x\sin\pi y$，$v_0=0$。精确解是 $u=\cos(\sqrt2\pi t)\sin\pi x\sin\pi y$：一个驻波，频率 $\sqrt2\pi$。</p>
-<p>  半离散之后，$M\ddot u+Ku=0$。用集中质量，$M$ 是对角的，$\ddot u=-M^{-1}Ku$ 逐点可算。用中心差分，$u^{n+1}=2u^n-u^{n-1}-\Delta t^2M^{-1}Ku^n$。初值给出 $u^0$，$v^0=0$ 给出 $u^1=u^0-\tfrac12\Delta t^2M^{-1}Ku^0$。</p>
-<p>  误差有两个来源：空间离散的特征值误差（$\lambda_h$ 与 $\lambda$ 的差）和时间离散的相位误差（$\Delta t$ 的偶数阶项）。对 $P_1$ 集中质量，$n=16$ 时 $\lambda_h$ 的相对误差约 $3.2\times10^{-3}$，时间步 $0.0355$，走 14 步到 $T=0.5$；总误差 $5.0\times10^{-4}$，与空间误差同量级。对一致质量，$\lambda_h$ 的误差 $9.7\times10^{-3}$，时间步 $0.0199$，走 25 步；总误差 $4.7\times10^{-3}$，比集中质量大一个量级。</p>
-<p>  这个算例的结论不能外推。它只激发最低模态，而最低模态恰好是集中质量更准的那一支；若初值含高模（比如 $u_0=\sin\pi x\sin\pi y+0.3\sin4\pi x\sin4\pi y$），集中质量的高模色散误差会显现，总误差可能反超一致质量。判断&quot;该不该集中&quot;，要看初值的模态内容，而不是只看一个算例。</p>
-<p>  另一个容易忽略的细节是：时间步的选择会改变误差的比较。若强制两者用同一个 $\Delta t$，一致质量的时间误差更小（步长更保守），比较就不公平；若各自取稳定极限的同一比例，比较的是&quot;同样计算量下的精度&quot;。本文取后者，因为工程上关心的是&quot;给定计算预算，谁更准&quot;。</p>
-<h2 class="demoted-h1" id="center-p-附录-D-应用场景-p-center"><center><p>附录 D　应用场景</p></center></h2>
-<p>  <strong>地震波传播。</strong> 这是质量集中最经典的应用。地壳尺度大、波速高、时间窗长，显式推进几乎是唯一选择；$P_1$ 集中质量加规则网格是行业标准。高阶质量集中（Mulder 的 6 阶单元）用于提高每波长的精度，但代价是规则表与稳定性分析。</p>
-<p>  <strong>声学与电磁。</strong> 时域有限元（FETD）用显式推进时同样需要对角质量。电磁问题的矢量基函数更复杂，质量集中的构造要处理旋度空间的 compatibility；标量声学问题与本文的框架一致。</p>
-<p>  <strong>图形学与实时仿真。</strong> 布料、软组织、流体表面常用 $P_1$ 集中质量：每步逐点更新，GPU 上可以做到实时。高阶集中在这里不划算——视觉精度用不到 $P_3$，而 $P_3$ 的规则表与稳定性分析会增加工程复杂度。</p>
-<p>  <strong>谱元与高精度 CFD。</strong> 谱元用 GLL 点，质量矩阵天然对角；三角形/四面体上的求积元把这一性质带过来，代价是节点表。对湍流这类需要高阶精度的场景，求积元是有吸引力的，但 36 点规则的 36 个自由度与条件数需要仔细权衡。</p>
-<p>  <strong>反问题与优化。</strong> 质量矩阵出现在目标函数的梯度里；对角质量让梯度的计算变成逐点运算，显著降低伴随方法的成本。这是质量集中在反演问题里的隐藏价值。</p>
-<h2 class="demoted-h1" id="center-p-附录-E-开放问题-p-center"><center><p>附录 E　开放问题</p></center></h2>
-<p>  <strong>三维高阶正权规则。</strong> 三维 $P_2$ 以上的自然节点集全部失败；专门构造的规则（Cui–Zhang 的 4/5/6 阶）需要逐阶解非线性方程组，且没有统一的构造理论。是否存在&quot;三维的 36 点类比&quot;，仍是开放问题。</p>
-<p>  <strong>曲线单元上的质量集中。</strong> 本文假设仿射单元；曲线单元的 Jacobian 随位置变化，权重的正性不再有保证。如何在等参单元上构造正权、对角、保精度的质量矩阵，文献里只有零散结果。</p>
-<p>  <strong>变系数质量矩阵。</strong> 若方程本身带变系数（比如 $\rho(x)u_{tt}$），质量矩阵是 $\int\rho\varphi_i\varphi_j$；节点求积的对角性依赖 $\rho$ 在节点上的取值，权重需要重新解。变系数下的正性、精度、稳定性都没有系统结论。</p>
-<p>  <strong>$p$ 自适应的悬挂节点。</strong> 不同阶数单元共享面时，节点集不匹配；如何在不损失精度的前提下装配集中质量，目前只有工程上的近似做法。</p>
-<p>  <strong>色散优化的系统理论。</strong> 波动单元（Mulder、Cohen）通过优化色散关系来设计质量集中规则，但目前没有&quot;给定阶数与波数范围，最优规则是什么&quot;的一般理论。这条线需要把逼近论、色散分析与非线性优化结合起来。</p>
-<h2 class="demoted-h1" id="center-p-附录-F-从零实现：一条可运行的流程-p-center"><center><p>附录 F　从零实现：一条可运行的流程</p></center></h2>
-<p>  前面的章节分开讲了判据、权重、正性与误差；这一节把它们串成一条可以照着敲的流程。目标不是给出最优代码，而是给出一个&quot;每一步都能停下来检查&quot;的最小实现。读者可以把它当成骨架，再按自己的语言与数据结构替换细节。</p>
-<p>  第一步，读网格。需要三样东西：节点坐标、单元-节点连接表、边界标记。对单纯形网格，单元-节点表每行是 $d+1$ 个整数（三角形 3 个、四面体 4 个）。读进来之后先做一次一致性检查：所有单元的体积为正（或至少非零），边界标记覆盖整个边界。这一步看起来琐碎，但后面所有权重都乘在 $|\det J|$ 上，体积符号错了，权重就会变负，而且很难从结果里看出来。</p>
-<p>  第二步，选规则。按阶数查表：$P_1$ 用三个顶点，$P_2$ 用六个节点（顶点加边中点），$P_3$ 用十个节点，$P_7$ 用 36 点表。规则表至少要有两列：参考坐标（重心坐标或面积坐标）与参考权重。对等距节点，参考坐标可以现算；对 36 点规则，坐标必须查表，不能&quot;估一个近似值&quot;——节点位置差 $10^{-2}$，权重就会差 $10^{-2}$，而正性可能刚好被破坏。</p>
-<p>  第三步，装配。对每个单元循环：取 $d+1$ 个顶点坐标，算 Jacobian 与 $|\det J|$；把参考权重乘以 $|\det J|$；把结果累加到全局对角矩阵的对应位置。这里有一个容易犯的错误：把参考权重当成&quot;物理权重&quot;直接用。参考三角形的面积是 $1/2$，物理三角形的面积是 $|\det J|/2$；如果忘了乘 $|\det J|$，质量矩阵会整体偏小一个面积因子，特征值偏大，时间步偏小，但解的形状看起来是对的——这种错误最难查。</p>
-<p>  第四步，检查。装配完做三个检查：对角元之和等于区域面积（质量守恒）；所有对角元为正（正性）；对角元的最大值与最小值之比在合理范围（条件数）。三个检查都通过，才进入时间推进。若第二个检查失败，回到第二步换规则；若第一个失败，检查 Jacobian 与边界；若第三个失败，检查节点是否退化。</p>
-<p>  第五步，时间推进。显式中心差分：$u^{n+1}=2u^n-u^{n-1}-\Delta t^2M^{-1}Ku^n$。$M^{-1}$ 是对角逐点除法，$K$ 是稀疏矩阵-向量乘。步长取 $0.8\cdot2/\sqrt{\lambda_{\max}}$，$\lambda_{\max}$ 用幂迭代估。每一步只做一次稀疏乘与两次逐点运算，没有线性系统求解。</p>
-<p>  第六步，验证。用解析解（驻波、平面波）或制造解算收敛阶。对 $P_1$ 集中质量，$L^2$ 误差应该是 $O(h^2)$；若实测只有 $O(h)$，检查边界条件与时间步；若误差不收敛，检查装配的符号与权重。对 $P_3$，集中质量的收敛阶会掉到约 $4.5$，这不是 bug，而是 3.3 节讲的机制。</p>
-<p>  这套流程的并行化很直接：装配按单元并行（每个单元独立算权重、独立散射，需原子加或着色），时间推进按节点并行（纯逐点，无通信）。唯一需要全局同步的是 $\lambda_{\max}$ 的估计与时间步的选择；若网格固定，这两件事只做一次。对 $10^8$ 个自由度，装配与推进都可以做到接近带宽上限。</p>
-<h2 class="demoted-h1" id="center-p-附录-G-实验设置与可复现性-p-center"><center><p>附录 G　实验设置与可复现性</p></center></h2>
-<p>  本文所有数字都来自同一套代码，代码在 <code>/root/WorkSpace/research/masslump/code/</code>，数据在 <code>data/</code>，图在 <code>fig/</code>。这一节记录实验设置，方便复核。</p>
-<p>  <strong>网格。</strong> 二维用单位正方形上的结构化三角网格：$n\times n$ 个小正方形，每个沿对角线剖成两个三角形，共 $2n^2$ 个单元、$(n+1)^2$ 个节点。三维用单位立方体上的结构化四面体网格：$n\times n\times n$ 个小立方体，每个剖成六个四面体。结构化网格的好处是 $h=1/n$ 已知、特征值有解析对照；坏处是它可能掩盖非结构化网格上的问题。本文的结论（正性、权重）与网格无关；误差数字依赖结构化网格，换网格会有常数差异。</p>
-<p>  <strong>权重计算。</strong> 参考单元上的矩用精确有理数算（Python 的 <code>fractions.Fraction</code>），避免舍入污染；权重方程用双精度解，条件数用 <code>numpy.linalg.cond</code> 记录。对 36 点规则，节点位置从公开表出发，用 <code>scipy.optimize.least_squares</code> 细化，残差目标设为 $10^{-18}$；细化后的矩残差 $2.8\times10^{-17}$，Vandermonde 行列式 $1.5\times10^{-88}$。</p>
-<p>  <strong>特征值。</strong> 广义特征值问题 $Ku=\lambda Mu$ 用 <code>scipy.linalg.eigh(K, M)</code> 解；对集中质量，$M$ 是对角矩阵，可以先做变量替换 $v=M^{1/2}u$，把问题化成标准对称特征值问题，数值上更稳。误差定义为 $|\lambda_h-\lambda|/\lambda$，取前四个模态的最大值。参考值 $\lambda=(i^2+j^2)\pi^2$。</p>
-<p>  <strong>波动。</strong> 初值 $u_0=\sin\pi x\sin\pi y$，$v_0=0$，齐次 Dirichlet，精确解 $u=\cos(\sqrt2\pi t)\sin\pi x\sin\pi y$。时间推进用中心差分，步长取稳定极限的 $0.8$ 倍；误差在 $T=0.5$ 时取 $L^2$ 范数。步数与 $\Delta t$ 一起记录，因为&quot;同样步数&quot;与&quot;同样计算量&quot;是两种不同的比较。</p>
-<p>  <strong>条件数。</strong> 质量矩阵的条件数用 $\max w_i/\min w_i$（集中）或 <code>numpy.linalg.cond</code>（一致）。对负权规则，条件数没有意义（矩阵不定），表中记为&quot;失效&quot;。</p>
-<p>  <strong>可复现性。</strong> 所有脚本只用 <code>numpy</code> 与 <code>scipy</code>，没有随机数；网格、权重、误差都是确定性的。唯一的随机性是 36 点规则的最小二乘细化，但初值固定、算法确定，结果可复现到机器精度。若读者复现时数字略有差异，先检查 <code>scipy</code> 版本与 BLAS 实现，再检查网格的对角线方向。</p>
-<h2 class="demoted-h1" id="center-p-附录-H-与有限体积、有限差分的关系-p-center"><center><p>附录 H　与有限体积、有限差分的关系</p></center></h2>
-<p>  $P_1$ 集中质量与一阶有限体积在结构化网格上有一种&quot;意外的等价&quot;，理解这一点能帮读者把两套语言对上。</p>
-<p>  考虑一维区间上的 $P_1$ 集中质量。单元 $[x_i,x_{i+1}]$ 上的两个权重都是 $h/2$；装配到全局，节点 $x_i$ 得到左单元的一半加右单元的一半，正好是 $h$。有限体积的单元中心格式里，每个控制体积的质量也是 $h$。两边的时间推进都是 $u_i^{n+1}=2u_i^n-u_i^{n-1}-\Delta t^2(Ku)_i/m_i$，$m_i$ 相同；差别只在 $K$ 的构造：有限元用 $\int\nabla\varphi_i\cdot\nabla\varphi_j$，有限体积用面上的通量差。对均匀网格与线性单元，两者给出的 $K$ 是同一个三对角矩阵。</p>
-<p>  二维三角形上，这个等价只在特殊网格上成立。$P_1$ 集中质量给每个节点分配&quot;周围三角形面积的三分之一&quot;；有限体积给每个节点分配&quot;对偶控制体积&quot;的面积。对 Delaunay 网格，两者在节点处重合；对一般网格，控制体积的边界是连接外心的折线，与&quot;面积三等分&quot;的边界不同。所以&quot;$P_1$ 集中质量 $=$ 有限体积&quot;这句话，只在均匀或 Delaunay 网格上近似成立。</p>
-<p>  与有限差分的关系更远。有限差分把导数换成差商，没有&quot;质量矩阵&quot;的概念；它的显式格式天然是逐点的，不需要集中。有限元的集中质量可以看作&quot;用有限元的刚度 $+$ 有限差分的质量&quot;：刚度保留了几何与变分结构，质量退化成逐点。这种&quot;混合&quot;正是集中质量在工程上流行的原因：它兼有两套方法的优点，代价是质量项的精度。</p>
-<p>  守恒性方面，集中质量保持质量守恒（行和等于基函数积分），但不保持能量守恒：显式中心差分本身是辛的，集中质量不改变这一点；一致质量也是辛的。两者在长时积分中的能量行为差异，来自色散误差而不是守恒性破坏。这一点常被误解：集中质量不是&quot;用精度换稳定性&quot;，而是&quot;用质量项的精度换每步的便宜&quot;。</p>
-<p>  迎风与对流占优问题里，集中质量的角色又不同。对流项的有限元离散（SUPG、DG）通常不涉及质量矩阵的集中；时间推进若是显式，集中质量仍然有用，但对流占优时稳定性由 CFL 与迎风参数控制，质量集中的收益被削弱。本文不展开这条线，只提醒读者：集中质量的结论不能无条件搬到对流问题上。</p>
-<h2 class="demoted-h1" id="center-p-附录-I-质量集中、自适应与超大区域-p-center"><center><p>附录 I　质量集中、自适应与超大区域</p></center></h2>
-<p>  回到本文开头的问题：单纯形上的质量集中，能不能用在自适应网格与超大区域上？答案是&quot;能，但有条件&quot;，条件与前面的判据一致。</p>
-<p>  <strong>自适应网格上的集中质量。</strong> $h$ 自适应会在局部加密网格，单元尺寸从 $h_{\max}$ 变到 $h_{\min}$，比可以到 $10^3$ 以上。集中质量的权重正比于单元面积，所以粗细单元交界处的对角元会差几个数量级；这本身不是问题（对角矩阵的条件数等于权重比），但它放大了两个效应。第一，时间步由最细单元决定：$\Delta t\propto h_{\min}$，粗单元上的计算被&quot;浪费&quot;在等待细单元。第二，粗细交界面上的质量分配需要小心：细单元一侧的节点得到的面积份额小，粗单元一侧的份额大，若不做特殊处理，交界面的质量会偏向粗侧，导致局部精度下降。</p>
-<p>  一个实用的做法是&quot;按节点面积归一&quot;：装配完成后，把每个节点的对角元除以它周围单元面积之和，再乘回目标值。这保持了对角性与正性，但破坏了&quot;$w_i=\int\varphi_i$&quot;的精确性；对 $P_1$，误差是 $O(h)$ 量级，在粗细交界处可能可见。更好的做法是保持 $w_i=\int\varphi_i$ 不变，接受条件数的增大——显式推进对条件数不敏感，只对 $\lambda_{\max}$ 敏感。</p>
-<p>  <strong>超大区域上的集中质量。</strong> 区域尺寸 $L$ 很大时，单元数 $N\propto(L/h)^d$，质量矩阵的存储是 $O(N)$（对角），刚度矩阵是 $O(N)$ 但常数大。$P_1$ 集中质量的装配与推进都是 $O(N)$，没有全局耦合；这正是它能处理超大区域的原因。若用一致质量，每步要解一个稀疏系统，迭代次数随 $N$ 增长，总成本变成 $O(N^{1+\alpha})$；对 $N=10^8$，这个 $\alpha$ 足以让计算从&quot;一天&quot;变成&quot;一个月&quot;。</p>
-<p>  超大区域还带来一个&quot;物理尺度&quot;问题：波在区域里传播的时间 $T=L/c$，显式步数 $N_t=T/\Delta t\propto L/h$，总计算量 $O((L/h)^{d+1})$。集中质量把每步的常数压到最低，但改变不了这个标度；要真正处理超大区域，还需要局部时间步进、多重网格或区域分解。集中质量是&quot;把常数压下去&quot;的手段，不是&quot;改变标度&quot;的手段——这一点在规划计算时必须清楚。</p>
-<p>  <strong>与自适应求积的关系。</strong> 本文的姊妹篇（NUM 5.11）讨论了单纯形上的高精度求积与自适应网格剖分。两篇的交集在&quot;节点与权重&quot;：求积规则给出节点与权重，质量集中要求节点同时是插值节点。对 $P_1$，Dunavant 的三点规则与顶点插值节点重合；对高阶，求积规则的点通常多于 $\dim P_k$，不能直接当插值节点用。这就是&quot;高精度求积&quot;与&quot;质量集中&quot;不能简单拼接的原因：前者要多点，后者要恰好 $\dim P_k$ 点。</p>
-<p>  <strong>一个折中：超收敛点。</strong> 对 $P_2$，存在&quot;超收敛点&quot;（比如某些对称点集），在这些点上插值可以得到比 $O(h^3)$ 更好的 $L^2$ 误差；但超收敛点不满足 $N=\dim P_2=6$ 的节点数与正性要求。把超收敛点用于质量集中，权重仍然会出现零或负。这说明&quot;节点好&quot;与&quot;权重正&quot;是两个独立的目标，不能指望一个点集同时满足。</p>
-<p>  <strong>工程建议。</strong> 若目标是显式波动 $+$ 超大区域 $+$ 自适应，最稳的组合是：$P_1$ 集中质量 $+$ $h$ 自适应 $+$ 局部时间步进。$P_3$ 以上的集中质量只在&quot;规则表已就绪、且目标模态足够光滑&quot;时使用；36 点规则适合&quot;固定高阶、不追求自适应&quot;的场景。把高阶集中质量用在自适应网格上，需要额外的交界面处理，收益不一定抵得过复杂度。</p>
-<h2 class="demoted-h1" id="center-p-附录-J-稳定性分析的细节-p-center"><center><p>附录 J　稳定性分析的细节</p></center></h2>
-<p>  显式中心差分的稳定性，用放大矩阵的语言可以说得更清楚。</p>
-<p>  把半离散系统写成 $\ddot u=-M^{-1}Ku$。设 $K$ 对称、$M$ 对称正定，广义特征值 $\lambda_j$ 全为正。中心差分写成两步格式</p>
-<p>$$\begin{pmatrix}u^{n+1}\\u^n\end{pmatrix} =A\begin{pmatrix}u^n\\u^{n-1}\end{pmatrix},\qquad A=\begin{pmatrix}2I-\Delta t^2M^{-1}K&amp;-I\\I&amp;0\end{pmatrix}.$$</p>
-<p>  在特征向量基下，$A$ 分解成 $2\times2$ 的块，每块对应一个 $\lambda_j$。块的特征多项式是 $\mu^2-(2-\Delta t^2\lambda_j)\mu+1=0$，根的模为 1 当且仅当 $|2-\Delta t^2\lambda_j|\le2$，即 $\Delta t^2\lambda_j\le4$。所以稳定条件是 $\Delta t\le2/\sqrt{\lambda_{\max}}$，与 3.4 节一致。</p>
-<p>  这个推导说明：稳定性只依赖 $\lambda_{\max}$，不依赖 $M$ 的具体结构。集中质量把 $\lambda_{\max}$ 压小，所以步长可以放大；一致质量的 $\lambda_{\max}$ 更大，步长更小。两者的&quot;每步成本&quot;也不同：集中质量每步是逐点除法，一致质量每步要解系统。比较总成本时，要把&quot;步长&quot;与&quot;每步成本&quot;一起算，不能只看步长。</p>
-<p>  相位误差方面，设 $\omega_j=\sqrt{\lambda_j}$ 为连续频率，$\tilde\omega_j$ 为离散频率。中心差分的相位误差是</p>
-<p>$$\frac{\tilde\omega_j-\omega_j}{\omega_j} \approx-\frac{(\omega_j\Delta t)^2}{24}+O((\omega_j\Delta t)^4).$$</p>
-<p>  这个误差是&quot;时间离散&quot;的，与质量矩阵无关；质量矩阵影响的是 $\lambda_j$ 本身。所以总相位误差 $=$ 空间离散误差（$\lambda_j$ 的偏差）$+$ 时间离散误差（$\Delta t$ 的高阶项）。集中质量通过改变 $\lambda_j$ 来影响前者，通过允许更大的 $\Delta t$ 来影响后者；两者可能同向，也可能反向。</p>
-<p>  对 $P_1$，集中质量的 $\lambda_j$ 偏小，空间相位误差偏负；更大的 $\Delta t$ 让时间相位误差偏负得更多。两个负号叠加，总相位误差可能比一致质量更大——这与表 5 的&quot;集中更准&quot;不矛盾：表 5 比的是总误差，而总误差在低模上由空间项主导，集中质量的空间项更小。对高模，时间项与空间项都变大，集中质量的劣势才显现。</p>
-<p>  一个实用的结论：若时间步取在稳定极限的 $0.8$ 倍以内，时间相位误差通常小于空间误差；此时比较集中与一致质量，主要看空间项。若时间步取到极限附近，时间误差会放大，集中质量的&quot;步长优势&quot;被抵消。</p>
-<h2 class="demoted-h1" id="center-p-附录-K-质量矩阵的代数性质-p-center"><center><p>附录 K　质量矩阵的代数性质</p></center></h2>
-<p>  集中质量矩阵是对角矩阵，但它是不是&quot;好&quot;的对角矩阵，要看几个代数性质。</p>
-<p>  <strong>正定性。</strong> 对角元全正时正定；零权时半正定（奇异）；负权时不定。正定是显式推进的前提：$M^{-1}$ 存在且正，$\lambda_j$ 全为正。零权让 $M^{-1}$ 不存在，负权让 $\lambda_j$ 可能为负，时间推进会出现指数增长。</p>
-<p>  <strong>M-矩阵性质。</strong> 一致质量矩阵是 M-矩阵（对角正、非对角非正、行和正）；集中质量矩阵是对角矩阵，非对角为零，也是 M-矩阵（在正权时）。M-矩阵性质保证离散极值原理：若右端非负、边界非负，解非负。这对对流-扩散问题重要；对波动问题，M-矩阵性质不直接用到，但它保证了质量矩阵的&quot;单调性&quot;，在耦合问题里有价值。</p>
-<p>  <strong>行和守恒。</strong> $\sum_jM_{ij}=\int\varphi_i$ 对行和集中恒成立；对节点求积，只在对 $\varphi_i$ 精确时成立。行和守恒意味着常值函数的离散积分精确，这是&quot;质量守恒&quot;的离散版本。</p>
-<p>  <strong>与刚度矩阵的关系。</strong> $K$ 是半正定的（Dirichlet 边界下正定），$M$ 正定时，广义特征值全为正。集中质量不改变 $K$，只改变 $M$；所以 $\lambda_j$ 的变化完全来自 $M$ 的对角元。这就是 3.3 节扰动公式的来源：$\delta\lambda\approx-\lambda\thinspace u^{\top}\delta Mu/u^{\top}Mu$。</p>
-<p>  <strong>条件数与网格。</strong> 一致质量的条件数在网格加密时趋于常数（约 $d+2$ 的量级）；集中质量的条件数是权重比，对均匀网格也是常数，但对非均匀网格（自适应）可能很大。条件数大不影响显式推进的稳定性（稳定性看 $\lambda_{\max}$），但影响舍入误差的累积：每次乘 $M^{-1}$ 都放大相对误差 $\kappa(M)$ 倍。双精度下，$\kappa=10^6$ 仍然安全；单精度下，$\kappa&gt;10^3$ 就要小心。</p>
-<h2 class="demoted-h1" id="center-p-附录-L-历史与人物-p-center"><center><p>附录 L　历史与人物</p></center></h2>
-<p>  质量集中的故事，有几处值得单独讲。</p>
-<p>  Fried 与 Malkus 1975 年的论文标题是 &quot;Finite element mass matrix lumping by numerical integration with no convergence rate loss&quot;。标题里的 &quot;no convergence rate loss&quot; 是结论，也是当时工程界的诉求：他们想知道，把质量矩阵换成对角，会不会把收敛阶从 $O(h^2)$ 掉到 $O(h)$。答案是不会，但只对线性单元。这篇论文的证明用的是数值积分误差分析，不是特征值分析；后来的 Liang–Wang 用特征值分析给出了更细的结论。</p>
-<p>  Mullen 与 Belytschko 1982 年的色散分析，背景是地震波传播。当时有限元在地震模拟里竞争不过有限差分，原因之一是集中质量的色散误差不清楚；他们的工作把色散曲线算出来，让工程界知道&quot;集中质量在低频好、高频差&quot;，从而能按波数范围选方法。这篇论文的图至今被引用。</p>
-<p>  Liang 与 Wang 1991 年的工作，把&quot;节点求积集中质量&quot;的特征值收敛率一般化：不限于线性单元，不限二维，给出 $O(h^2)$ 的一般上界。这个结论在当时是&quot;负面&quot;的：它说明高阶集中质量不能自动继承高阶精度。后来的专门构造（Giraldo–Taylor、Mulder、Cui–Zhang）都是在绕开这个上界：换节点、换权重、换目标函数。</p>
-<p>  Cohen 的专著（2002）把&quot;波动单元&quot;系统化：不是先有单元再集中质量，而是先设计色散关系再反推单元。这本书的方法论影响很大，后来的 Mulder 6 阶单元、Cui–Zhang 高阶单元都沿用了&quot;色散优先&quot;的思路。</p>
-<p>  Worku、Hicken 与 Zingg 2026 年的工作，把&quot;正内点&quot;规则推到更高阶。正内点（positive interior）是指节点全在单元内部、权重全正的规则；它与质量集中的&quot;顶点节点&quot;要求相反，但在求积与谱元里有独立价值。这条线说明：单纯形上的&quot;正权、高阶、对称&quot;规则，至今仍有构造空间。</p>
-<h2 class="demoted-h1" id="center-p-附录-M-与间断有限元的关系-p-center"><center><p>附录 M　与间断有限元的关系</p></center></h2>
-<p>  间断有限元（DG）的质量矩阵是块对角的：每个单元内部耦合，单元之间不耦合。显式 DG 的每一步要做&quot;单元内块求逆&quot;，块大小是 $\dim P_k$。对 $P_1$ 三角形，块是 $3\times3$；对 $P_3$，块是 $10\times10$；对 $P_7$，块是 $36\times36$。块求逆的成本随阶数三次增长，是 DG 高阶化的瓶颈之一。</p>
-<p>  质量集中可以把块对角变成对角：在 DG 里用节点求积，单元质量矩阵变成对角，块求逆退化为逐点除法。代价与连续有限元一样：顶点权重可能为零或负。$P_2$ 三角形在 DG 里同样有零权，$P_3$ 同样掉阶；DG 不能绕过正性问题。</p>
-<p>  差别在于：DG 的单元间耦合通过数值通量，不需要&quot;共享节点&quot;，所以节点集可以逐单元独立选择。这给了一个连续有限元没有的自由度：不同单元可以用不同的节点集，只要单元内部的插值稳定。对 $p$ 自适应 DG，这个自由度很有用；对质量集中，它意味着&quot;每个单元可以选自己的规则表&quot;，但交界面上的通量仍需要一致的数值通量格式。</p>
-<p>  HDG（混合 DG）的质量集中更微妙：HDG 把二阶方程写成一阶系统，质量矩阵出现在两个地方（通量与标量），集中策略要同时处理两个块。文献里对 HDG 的质量集中讨论不多，这是开放方向。</p>
-<h2 class="demoted-h1" id="center-p-附录-N-结构振动与屈曲-p-center"><center><p>附录 N　结构振动与屈曲</p></center></h2>
-<p>  质量集中不只为波动服务；结构动力学里的振动与屈曲问题，同样依赖质量矩阵。</p>
-<p>  自由振动是广义特征值问题 $Ku=\omega^2Mu$。集中质量把 $M$ 变成对角，特征值问题变成 $K$ 的广义问题，可以用子空间迭代或 Lanczos 高效求解；一致质量则需要 $M$-正交化，成本更高。对大型结构（$10^6$ 自由度以上），集中质量的这一优势很实际。</p>
-<p>  屈曲问题是 $Ku=\lambda K_gu$，$K_g$ 是几何刚度矩阵；质量矩阵不出现，所以质量集中对屈曲没有直接影响。但屈曲分析常与振动分析耦合（比如颤振），这时集中质量的好处会传递过来。</p>
-<p>  集中质量对振动频率的影响，与 3.3 节的特征值分析一致：$P_1$ 的集中质量让低阶频率略偏低，误差与一致质量同阶；高阶单元的集中质量让频率误差变大，且偏高偏低取决于权重的分布。工程上，若只关心前几阶模态，$P_1$ 集中质量足够；若要高阶模态（比如声学、高频振动），要用一致质量或专门构造的集中单元。</p>
-<p>  一个常被忽略的点：集中质量会改变模态的&quot;质量分布&quot;，从而改变模态参与因子与地震响应。对地震工程，这意味着集中质量不只是&quot;计算技巧&quot;，而是&quot;物理模型&quot;的一部分；用集中质量算出的地震响应，与一致质量可能有系统性差异。这一点在规范里有讨论，本文不展开。</p>
-<h2 class="demoted-h1" id="center-p-附录-O-习题与阅读建议-p-center"><center><p>附录 O　习题与阅读建议</p></center></h2>
-<p>  <strong>习题 1。</strong> 手算 $P_1$ 三角形的一致质量矩阵与集中质量矩阵，验证行和都是 $1/6$。再算 $P_1$ 四面体的对应矩阵，验证行和是 $1/24$。</p>
-<p>  <strong>习题 2。</strong> 用重心坐标证明 $P_2$ 三角形顶点基函数的积分恒为零。提示：$\varphi=(1-s)(1-2s)$，$s$ 的密度在三角形上是 $2(1-s)$。</p>
-<p>  <strong>习题 3。</strong> 对 $P_3$ 三角形，验证顶点权重 $1/60$、边三分点 $3/80$、重心 $9/40$ 之和等于面积 $1/2$。</p>
-<p>  <strong>习题 4。</strong> 用 36 点规则的轨道表，验证权重和为 $1/2$、最小权重为正。再算 $P_7$ 的 Vandermonde 条件数，解释为什么 $10^6$ 的条件数在双精度下仍然安全。</p>
-<p>  <strong>习题 5。</strong> 对 $P_2$ 三角形，尝试用约束最小二乘拟合正权；记录矩残差与求积精确度，验证&quot;正性与精确度不可兼得&quot;。</p>
-<p>  <strong>习题 6。</strong> 在单位正方形上算 $P_1$ 与 $P_3$ 的前四个特征值，与解析值比较；用 $n=4,8,16$ 估收敛阶，验证表 4 的数字。</p>
-<p>  <strong>阅读建议。</strong> 想快速上手，读 Fried–Malkus 1975 与 Mullen–Belytschko 1982 两篇；想理解高阶构造，读 Giraldo–Taylor 2007 与 Cui–Zhang 2017；想做波动优化，读 Cohen 2002 与 Mulder 2013；想查规则表，读 Dunavant 1985、Keast 1986、Zhang–Cui–Liu 2009。四组文献分别对应&quot;为什么可以集中&quot;&quot;集中后误差多大&quot;&quot;怎么构造高阶&quot;&quot;规则表从哪里来&quot;，读完能覆盖本文的大部分内容。</p>
-<h2 class="demoted-h1" id="center-p-附录-P-一维-GLL-为什么“免费”-p-center"><center><p>附录 P　一维 GLL 为什么“免费”</p></center></h2>
-<p>  一维区间上，$P_k$ 的 Gauss–Legendre–Lobatto 点让质量矩阵对角，这件事值得单独看一遍，因为它是“节点求积”在张量积方向上的原型。</p>
-<p>  GLL 点是 Legendre 多项式 $P_k$ 的零点加上两个端点，共 $k+1$ 个；对应的求积权重 $w_j$ 满足</p>
-<p>$$\int_{-1}^1\varphi_i\varphi_j\thinspace\mathrm{d}x=\delta_{ij}w_i$$</p>
-<p>  对 $P_k$ 的 Lagrange 基函数成立。证明用 Legendre 多项式的正交性与求积的精确性：$\varphi_i\varphi_j$ 是 $2k$ 次多项式，而 GLL 求积对 $2k-1$ 次精确；差的那一次恰好被端点项的权重结构吸收。这不是巧合，而是 GLL 点的定义使然。</p>
-<p>  在三角形上，这个构造没有直接对应：三角形的“端点”是三个顶点，“内部点”的分布没有一维那样的正交多项式理论。36 点规则之所以存在，是因为 $P_7$ 的维数与对称轨道的参数恰好匹配；它是“巧合”，不是“定理”。这也是为什么一维谱元可以“现算”GLL 点，而三角形谱元要“查表”。</p>
-<p>  从逼近论看，GLL 点的插值误差是 $O(h^{k+1})$，求积误差是 $O(h^{2k})$；质量矩阵的对角性来自求积的精确性，而不是插值的特殊性。三角形上没有 $2k$ 次精确的节点求积（节点数受 $\dim P_k$ 限制），所以对角性与精度不能同时“免费”。</p>
-<h2 class="demoted-h1" id="center-p-附录-Q-一张总表-p-center"><center><p>附录 Q　一张总表</p></center></h2>
-<p>  把全文的数字压成一张表，方便查阅。表中“权重”指行和权重，“精度”指求积阶数，“正性”指 $\min w_i&gt;0$，“建议”是工程上的取舍。</p>
-<table>
-<thead>
-<tr>
-<th>维度</th>
-<th>阶</th>
-<th>节点数</th>
-<th>权重范围</th>
-<th>精度</th>
-<th>正性</th>
-<th>建议</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2D</td>
-<td>1</td>
-<td>3</td>
-<td>0.1667</td>
-<td>1</td>
-<td>✓</td>
-<td>默认</td>
-</tr>
-<tr>
-<td>2D</td>
-<td>2</td>
-<td>6</td>
-<td>0–0.1667</td>
-<td>2</td>
-<td>✗ 零权</td>
-<td>不用</td>
-</tr>
-<tr>
-<td>2D</td>
-<td>3</td>
-<td>10</td>
-<td>0.0167–0.2250</td>
-<td>3</td>
-<td>✓</td>
-<td>可用，掉阶</td>
-</tr>
-<tr>
-<td>2D</td>
-<td>4</td>
-<td>15</td>
-<td>−0.0111–0.0889</td>
-<td>4</td>
-<td>✗ 负权</td>
-<td>不用</td>
-</tr>
-<tr>
-<td>2D</td>
-<td>5</td>
-<td>21</td>
-<td>0.00546–0.0992</td>
-<td>5</td>
-<td>✓</td>
-<td>可用，掉阶</td>
-</tr>
-<tr>
-<td>2D</td>
-<td>7</td>
-<td>36</td>
-<td>6.59e−4–0.0315</td>
-<td>11</td>
-<td>✓</td>
-<td>高阶首选</td>
-</tr>
-<tr>
-<td>3D</td>
-<td>1</td>
-<td>4</td>
-<td>0.04167</td>
-<td>1</td>
-<td>✓</td>
-<td>默认</td>
-</tr>
-<tr>
-<td>3D</td>
-<td>2</td>
-<td>10</td>
-<td>−0.00833–0.0333</td>
-<td>2</td>
-<td>✗ 负权</td>
-<td>不用</td>
-</tr>
-<tr>
-<td>3D</td>
-<td>3</td>
-<td>20</td>
-<td>0–0.0375</td>
-<td>3</td>
-<td>✗ 零权</td>
-<td>不用</td>
-</tr>
-<tr>
-<td>3D</td>
-<td>4</td>
-<td>35</td>
-<td>−0.00476–0.0286</td>
-<td>4</td>
-<td>✗ 负权</td>
-<td>不用</td>
-</tr>
-</tbody>
-</table>
-<p>  读表的方法：先看“正性”列，✗ 的直接跳过；再看“精度”列，比阶数低的说明掉阶；最后看“建议”列，权衡自由度与精度。二维的 $P_3,P_5$ 是“能用但不推荐”的中间态；三维没有中间态，$P_1$ 之后要么专门构造，要么放弃。</p>
-<h2 class="demoted-h1" id="center-p-附录-R-常见问题-p-center"><center><p>附录 R　常见问题</p></center></h2>
-<p>  <strong>问：为什么 $P_2$ 的顶点权重恰好为零，而不是很小？</strong> 答：因为顶点基函数在三角形上的正负瓣面积相等，积分精确为零。这是代数恒等式，不是数值巧合；浮点实现得到 $10^{-17}$，是舍入误差，不是“接近零”。</p>
-<p>  <strong>问：零权能不能用“加一个小正数”修好？</strong> 答：能修成正定，但精度会崩。加 $\epsilon$ 后，质量矩阵的对角元偏离 $\int\varphi_i$ 达 $\epsilon$，特征值误差变成 $O(\epsilon)$；要让特征值收敛，$\epsilon$ 必须随 $h$ 趋于零，而 $\epsilon\to0$ 又回到零权。两条路都走不通。</p>
-<p>  <strong>问：36 点规则能不能用在三维？</strong> 答：不能直接搬。36 点是 $P_7$ 三角形的维数；三维 $P_4$ 的维数是 35，对称轨道的参数与矩条件不匹配。三维的 36 点（如果有）需要重新解方程组，且不保证全正。</p>
-<p>  <strong>问：集中质量会不会让解“看起来对、其实错”？</strong> 答：会。集中质量保持行和（质量守恒），所以常值解、线性解可能仍然精确；但高频模态的色散误差会累积。判断方法是做收敛阶测试与模态分析，不要只看一张等值线图。</p>
-<p>  <strong>问：为什么文献里的高阶集中质量单元，节点数不等于 $\dim P_k$？</strong> 答：因为它们是“波动单元”，不要求节点是插值节点；质量矩阵的对角性来自专门的构造，不是来自“节点 $=$ 求积点”。这类单元的精度与色散要单独分析，不能套用本文的判据。</p>
-<h2 class="demoted-h1" id="center-p-附录-S-非线性与耦合问题-p-center"><center><p>附录 S　非线性与耦合问题</p></center></h2>
-<p>  本文的推导假设线性、常系数。真实问题里，质量矩阵可能出现在非线性问题、耦合问题与多物理场里；集中质量的结论要重新检查。</p>
-<p>  <strong>非线性波动。</strong> 若方程含非线性项（比如 $u^2u_{tt}$、变系数 $\rho(u)u_{tt}$），质量矩阵通常仍按“参考构型”装配，集中策略不变；但时间推进的稳定性要重新分析，因为 $\lambda_{\max}$ 依赖非线性项的导数。工程上的做法是“按最坏情形估 $\lambda_{\max}$”，或者用自适应时间步。集中质量让每步便宜，正好支撑“步长频繁调整”的策略。</p>
-<p>  <strong>流固耦合。</strong> 固体用有限元、流体用有限体积/有限元，交界面上交换力与速度。固体侧的集中质量让显式推进可行；流体侧若是低马赫数，质量矩阵的集中与否影响不大。耦合的难点在界面，不在质量矩阵。</p>
-<p>  <strong>多孔介质与扩散。</strong> 扩散方程 $\dot u=\nabla\cdot(D\nabla u)$ 的质量矩阵出现在时间项；集中质量让它变成逐点，但扩散的稳定性由 $K$ 的谱决定，集中质量改变不了刚度矩阵的条件数。对隐式推进，集中质量的好处被线性系统求解抵消；对显式推进，集中质量是必要的。</p>
-<p>  <strong>相场与界面。</strong> 相场方程含高阶导数，质量矩阵的集中要小心：变系数与梯度项耦合时，节点求积的对角性可能被破坏。文献里对相场质量集中的讨论不多，通常直接用一致质量或块对角。</p>
-<p>  共同的教训是：集中质量是“时间项”的技巧，不是“空间项”的技巧。它改变 $M$，不改变 $K$；凡是稳定性、精度由 $K$ 主导的问题，集中质量的收益有限。</p>
-<h2 class="demoted-h1" id="center-p-附录-U-装配的伪代码与数据结构-p-center"><center><p>附录 U　装配的伪代码与数据结构</p></center></h2>
-<p>  把附录 F 的流程写成伪代码，方便对照实现。伪代码只描述“做什么”，不绑定语言。</p>
-<p>  <strong>数据结构。</strong> 节点坐标 <code>X[N, d]</code>；单元-节点表 <code>E[M, d+1]</code>；规则表 <code>Q</code>：<code>ref[Nq, d]</code> 参考坐标、<code>wref[Nq]</code> 参考权重；全局对角 <code>mdiag[N]</code>。对 $P_1$，<code>Nq=d+1</code>，<code>ref</code> 是单位单纯形的顶点；对 36 点规则，<code>Nq=36</code>，<code>ref</code> 与 <code>wref</code> 查表。</p>
-<p>  <strong>装配循环。</strong> 对每个单元 $e$：取顶点 <code>Xe = X[E[e]]</code>；算 <code>J = Xe[1:] - Xe[0]</code>（$d\times d$）；<code>detJ = |det(J)|</code>；对每个 $q$：<code>mdiag[E[e][q]] += wref[q] * detJ</code>。注意两点：第一，<code>E[e][q]</code> 的顺序必须与 <code>ref[q]</code> 一致，否则权重会错位；第二，<code>detJ</code> 用绝对值，负体积（单元定向反了）会被吸收，但会在检查时暴露。</p>
-<p>  <strong>边界处理。</strong> Dirichlet 节点不需要改动 <code>mdiag</code>；求解时把对应行与列划掉，或者把对角元置大数。对显式推进，Dirichlet 节点的更新直接置零即可，<code>mdiag</code> 的值不影响结果。</p>
-<p>  <strong>并行化。</strong> 装配按单元并行：每个线程处理一个单元块，用原子加或“按颜色分组”避免写冲突。按颜色分组更稳：把单元按“共享节点”着色，同色单元不共享节点，可以无冲突地写 <code>mdiag</code>。时间推进按节点并行：每个线程处理一个节点块，读邻居的 $u$、写自己的 $u^{n+1}$，无写冲突。</p>
-<p>  <strong>内存。</strong> 需要存 <code>X</code>、<code>E</code>、<code>mdiag</code>、<code>u</code>、<code>u_old</code>、<code>u_new</code>、<code>K</code> 的稀疏结构。对 $10^8$ 个节点，<code>X</code> 是 $10^8\times3$ 双精度（2.4 GB），<code>E</code> 是 $6\times10^8$ 整数（2.4 GB），<code>mdiag</code> 与三个 $u$ 各 0.8 GB；总共约 7 GB。若用一致质量，<code>M</code> 的稀疏结构再加 3–5 GB，且每步要做稀疏三角回代。这就是集中质量在超大区域上的实际价值：不是“快一点”，而是“内存放得下”。</p>
-<p>  <strong>检查点。</strong> 装配后立刻检查 <code>sum(mdiag) == area</code>（相对误差 $10^{-12}$）、<code>min(mdiag) &gt; 0</code>；推进前检查 <code>dt &lt; 2/sqrt(lambda_max)</code>；每若干步检查总质量 <code>sum(mdiag*u)</code> 是否漂移。三个检查都很便宜，能挡住大部分实现错误。</p>
-<h2 class="demoted-h1" id="center-p-附录-V-误差预算：三份误差怎么分-p-center"><center><p>附录 V　误差预算：三份误差怎么分</p></center></h2>
-<p>  一次数值实验的总误差，至少有三份：空间离散、时间离散、质量近似。三者的量级不同，混在一起看，容易把“时间步选得太大”误判成“集中质量不行”。</p>
-<p>  <strong>空间离散误差</strong>来自 $\lambda_h$ 与真值的偏差。$P_1$ 一致质量约 $O(h^2)$，集中质量同阶但系数更小；$P_3$ 一致质量 $O(h^6)$，集中质量约 $O(h^4)$。这一项只依赖网格与单元，与时间步无关。</p>
-<p>  <strong>时间离散误差</strong>来自中心差分的相位误差，量级 $O((\omega\Delta t)^2)$。它随 $\Delta t$ 增大而增大；若 $\Delta t$ 取在稳定极限附近，这一项可能超过空间误差。判断方法是：把 $\Delta t$ 减半，看总误差是否减半；若减半，时间误差主导；若几乎不变，空间误差主导。</p>
-<p>  <strong>质量近似误差</strong>是“用集中质量代替一致质量”引入的额外项，已经包含在“空间离散误差”里（因为它改变 $\lambda_h$）。单独看它，量级是 $\delta M$ 在特征向量上的投影；对 $P_1$ 约 $O(h^2)$ 但系数小，对 $P_3$ 约 $O(h^2)$ 且系数大。它不是独立的一份，而是空间误差的一部分；把它拆出来，只是为了比较集中与一致质量。</p>
-<p>  <strong>预算方法。</strong> 先固定 $\Delta t$ 很小（比如稳定极限的 $0.1$ 倍），测空间误差；再固定网格，逐步增大 $\Delta t$，测时间误差；两者相加（或平方和开根）得到总误差的估计。若总误差远大于两者之和，说明有其他误差源（边界处理、装配 bug、非线性）。</p>
-<p>  一个具体的例子。$n=16$ 的 $P_1$ 集中质量，空间误差约 $1.3\times10^{-2}$（表 4 的 $n=16$ 行），时间误差在 $\Delta t=0.0355$ 时约 $(\sqrt2\pi\cdot0.0355)^2/24\approx2.9\times10^{-3}$；总误差约 $1.3\times10^{-2}$，与表 5 的 $5.0\times10^{-4}$ 不符——因为表 5 的初值只激发最低模态，空间误差在这一模态上恰好更小（$3.2\times10^{-3}$）。这个例子说明：误差预算必须按“实际激发的模态”算，不能用“全谱最大误差”代替。</p>
-<h2 class="demoted-h1" id="center-p-附录-W-关于-36-点规则的注记-p-center"><center><p>附录 W　关于 36 点规则的注记</p></center></h2>
-<p>  36 点规则的表看起来像“一组固定的数”，其实它是一族解的某一个代表。这一点值得说明，否则读者复现时会困惑。</p>
-<p>  矩条件的个数多于未知量，系统是超定的；但对称性让独立条件数减少，超定程度不高。最小二乘的解不唯一：不同的初值、不同的权重（对某些矩条件加权）、不同的正性约束，会收敛到不同的局部极小。本文取的是“权重全正、矩残差最小”的那一支；若读者从另一组初值出发，可能得到“权重有负、残差更小”的解——那不是“更好的规则”，而是“不可用的规则”。</p>
-<p>  判断一个解是否可用，看三条：权重全正；节点对 $P_7$ 无单值；矩残差在 $10^{-15}$ 以下。三条都满足，才值得抄进代码。只满足后两条的解，权重可能有负，特征值会出现负值，时间推进不稳定。</p>
-<p>  另一个注记是“节点位置的有效位数”。表 2 的位置给到 4 位小数，权重给到 6 位；这个精度下，矩残差约 $10^{-8}$，够工程用，但不够“机器精度”。若要机器精度，必须用最小二乘从高精度初值重新细化，且保留全部位数。抄表时少写一位，残差就可能掉到 $10^{-4}$，正性可能刚好被破坏——这是复现 36 点规则最常见的坑。</p>
-<p>  最后，36 点规则不是“唯一的 11 阶 36 点规则”。同阶、同点数的对称规则可能有多组；本文这一组的特点是“8 条轨道、权重全正、包含顶点”。不同组的权重分布不同，质量矩阵的对角元也不同；对波动仿真，色散会有差别。这一点在文献里讨论不多，但对“用哪一组”有实际影响。</p>
-<h2 class="demoted-h1" id="center-p-结语-p-center"><center><p>结语</p></center></h2>
-<p>  写这篇文章的起因，是一个看似简单的问题：为什么 $P_1$ 可以放心集中质量，$P_2$ 就不行？把二维与三维的权重逐阶算出来之后，答案比“精度会掉”更具体：对角性是免费的，正性与精度不是；$P_1$ 的顶点基函数全正、权重全正、特征值误差与一致质量同阶，三条同时成立是“巧合”，不是“规律”。阶数一高，三条同时变紧。</p>
-<p>  这个结论对实践的意义是：不要问“质量集中能不能用”，要问“在这个阶数、这个维度、这个目标模态上，权重是否全正、误差是否可接受”。本文给了判据、表与配方，读者可以照着算自己的单元。</p>
-<p>  对超大型区域，集中质量是“把常数压下去”的手段：它让每步从解系统变成逐点乘，让并行变得平凡，让内存从稀疏矩阵变成对角向量。但它改变不了 $O((L/h)^{d+1})$ 的标度；要处理真正的超大区域，还需要局部时间步进、多重网格、区域分解。集中质量是这些方法的地基，不是替代品。</p>
-<p>  最后一句给第一次接触这个主题的读者：先把 $P_1$ 的 3 点、4 点权重手算一遍，再把 $P_2$ 的零权手算一遍；两个手算做完，本文的大部分结论就不需要背了。手算的过程比结论重要：你会亲手看到正负瓣如何抵消、行和如何恰好等于基函数积分、零权如何从“和为面积”的表象下滑过去。这三件事，读十篇文章不如算一遍。</p>
-<p>  如果只能带走一句话，那就是：<strong>质量集中不是“把矩阵换成对角”，而是“用一组权重去近似基函数的积分”</strong>。对角性是免费的，权重才是要付钱的地方；这笔钱付多少，取决于阶数、维度与目标模态。把这句话记住，剩下的表与公式都是它的注脚。</p>
+<p>  $\lambda_{\max}$ 的比值约 $3.2$，时间步的比值 $\sqrt{3.2}\approx1.79$。单模初值下集中质量的相位误差也小一个量级。但这不是&quot;集中质量总是更准&quot;：单模初值只激发最低模态，而最低模态恰好是集中质量误差更小的那一支。把模态编号拉长，$P_1$ 集中质量在所有列出的模态上都更准，$P_3$ 集中质量从第 $2$、$5$ 模起明显变差，最多差两个数量级——与 2.3 节的符号机制一致。Mullen 与 Belytschko 的色散分析给出同样的图像：$kh$ 较小时集中与一致质量的色散曲线重合，$kh$ 增大后分叉<span class="hidden-anchor" id="referto_[10]"></span><sup class="reference"><a href="#referfrom_[10]">[10]</a></sup><span class="reference-bubble"><span class="reference-item"><span class="reference-literature">MULLEN R, BELYTSCHKO T. Dispersion analysis of finite element semidiscretizations of the two-dimensional wave equation[J]. International Journal for Numerical Methods in Engineering, 1982, 18(1): 11-29.</span><span class="reference-title">参考资料</span></span></span>。</p>
+<p>  36 点规则的验证数据已在 3.1 节给出：权限全正、$11$ 次矩残差 $2.8\times10^{-17}$、$V$ 行列式 $1.5\times10^{-88}$、质量非对角 $3.1\times10^{-13}$。这三项分别排除了&quot;负权&quot;&quot;插值退化&quot;&quot;对角性失效&quot;三种失败模式。</p>
+<h2 class="demoted-h1" id="center-p-5-结论-p-center"><center><p>5　结论</p></center></h2>
+<p>  回到开头的两个问题。</p>
+<p>  点怎么选：节点必须无单值（$V$ 可逆）、必须满足协调性（边上有共享点）、最好权重全正、次数尽量高。这四条里，前两条是硬约束，后两条是设计目标；格点满足前两条但第三条在 $P_2,P_4$ 上失败，对称轨道点四条都能满足，代价是要解非线性方程组。</p>
+<p>  权怎么定：解 $V^{\top}w=m$，等价于 $w_i=\int_K\varphi_i$。解唯一，没有自由度；权重是节点集的函数，不是可以单独调的参数。</p>
+<p>  为什么提阶不可行：权重被 $k$ 次条件锁死，$2k$ 次精确需要高斯规则；二维的高斯规则只在 $k=1,2$ 存在，三维只在 $k=1$ 存在，且 $k\ge2$ 的高斯节点全在内部、不能用于协调元；格点权重的符号还随阶数翻转。三条叠在一起，提阶不是&quot;更贵&quot;，是&quot;结构上走不通&quot;。</p>
+<p>  怎么解决：把节点位置当设计变量，用对称轨道加矩拟合换次数（36 点规则、Cui–Zhang、Mulder、Giraldo–Taylor）；或者把质量项与其他项分开求积；或者干脆用宏单元把 $h$ 用起来。三条路各有代价，选择取决于目标是&quot;对角质量&quot;还是&quot;高次积分&quot;，两者不再强绑在一起。</p>
+<p>  一句话收尾：<strong>对角性是免费的，权重是锁死的，次数是买来的——买法不是加阶，是换点。</strong></p>
 <h2 class="demoted-h1" id="center-p-参考文献-p-center"><center><p>参考文献</p></center></h2>
 <div class="reference-source"><span class="hidden-anchor" id="referfrom_[1]"></span><a class="reference-anchor" href="#referto_[1]">[1]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1016/0020-7683(75)90081-5" target="_blank" rel="noopener">FRIED I, MALKUS D S. Finite element mass matrix lumping by numerical integration with no convergence rate loss[J]. International Journal of Solids and Structures, 1975, 11(4): 461-466.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[2]"></span><a class="reference-anchor" href="#referto_[2]">[2]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1002/nme.1620180103" target="_blank" rel="noopener">MULLEN R, BELYTSCHKO T. Dispersion analysis of finite element semidiscretizations of the two-dimensional wave equation[J]. International Journal for Numerical Methods in Engineering, 1982, 18(1): 11-29.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[3]"></span><a class="reference-anchor" href="#referto_[3]">[3]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/BF00577378" target="_blank" rel="noopener">LIANG L, WANG D. On convergence rate of finite element eigenvalue analysis with mass lumping by nodal quadrature[J]. Computational Mechanics, 1991, 8(4): 249-256.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[4]"></span><a class="reference-anchor" href="#referto_[4]">[4]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/978-3-662-04823-8" target="_blank" rel="noopener">COHEN G. Higher-Order Numerical Methods for Transient Wave Equations[M]. Berlin: Springer, 2002.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[5]"></span><a class="reference-anchor" href="#referto_[5]">[5]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/s10665-006-9085-7" target="_blank" rel="noopener">GIRALDO F X, TAYLOR M A. A diagonal-mass-matrix triangular-spectral-element method based on cubature points[J]. Journal of Engineering Mathematics, 2007, 56(3): 307-322.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[6]"></span><a class="reference-anchor" href="#referto_[6]">[6]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.4208/jcm.v27.n1.p89" target="_blank" rel="noopener">ZHANG L B, CUI T, LIU H. A set of symmetric quadrature rules on triangles and tetrahedra[J]. Journal of Computational Mathematics, 2009, 27(1): 89-96.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[2]"></span><a class="reference-anchor" href="#referto_[2]">[2]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/BF00577378" target="_blank" rel="noopener">LIANG L, WANG D. On convergence rate of finite element eigenvalue analysis with mass lumping by nodal quadrature[J]. Computational Mechanics, 1991, 8(4): 249-256.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[3]"></span><a class="reference-anchor" href="#referto_[3]">[3]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1002/nme.1620210612" target="_blank" rel="noopener">DUNAVANT D A. High degree efficient symmetrical Gaussian quadrature rules for the triangle[J]. International Journal for Numerical Methods in Engineering, 1985, 21(6): 1129-1148.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[4]"></span><a class="reference-anchor" href="#referto_[4]">[4]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1016/0045-7825(86)90059-9" target="_blank" rel="noopener">KEAST P. Moderate-degree tetrahedral quadrature formulas[J]. Computer Methods in Applied Mechanics and Engineering, 1986, 55(3): 339-348.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[5]"></span><a class="reference-anchor" href="#referto_[5]">[5]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.4208/jcm.v27.n1.p89" target="_blank" rel="noopener">ZHANG L B, CUI T, LIU H. A set of symmetric quadrature rules on triangles and tetrahedra[J]. Journal of Computational Mathematics, 2009, 27(1): 89-96.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[6]"></span><a class="reference-anchor" href="#referto_[6]">[6]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.4208/nmtma.2017.s07" target="_blank" rel="noopener">CUI T, ZHANG W, ZHANG L B, et al. High order mass-lumping finite elements on simplexes[J]. Numerical Mathematics: Theory, Methods and Applications, 2017, 10(2): 331-350.</a></div>
 <div class="reference-source"><span class="hidden-anchor" id="referfrom_[7]"></span><a class="reference-anchor" href="#referto_[7]">[7]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.2528/PIER13051308" target="_blank" rel="noopener">MULDER W A. New triangular mass-lumped finite elements of degree six for wave propagation[J]. Progress in Electromagnetics Research, 2013, 141: 671-692.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[8]"></span><a class="reference-anchor" href="#referto_[8]">[8]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.4208/nmtma.2017.s07" target="_blank" rel="noopener">CUI T, ZHANG W, ZHANG L B, et al. High order mass-lumping finite elements on simplexes[J]. Numerical Mathematics: Theory, Methods and Applications, 2017, 10(2): 331-350.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[9]"></span><a class="reference-anchor" href="#referto_[9]">[9]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1016/j.cam.2025.116782" target="_blank" rel="noopener">WORKU Z A, HICKEN J E, ZINGG D W. Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra[J]. Journal of Computational and Applied Mathematics, 2026, 472: 116782.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[10]"></span><a class="reference-anchor" href="#referto_[10]">[10]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1002/nme.1620210612" target="_blank" rel="noopener">DUNAVANT D A. High degree efficient symmetrical Gaussian quadrature rules for the triangle[J]. International Journal for Numerical Methods in Engineering, 1985, 21(6): 1129-1148.</a></div>
-<div class="reference-source"><span class="hidden-anchor" id="referfrom_[11]"></span><a class="reference-anchor" href="#referto_[11]">[11]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1016/0045-7825(86)90059-9" target="_blank" rel="noopener">KEAST P. Moderate-degree tetrahedral quadrature formulas[J]. Computer Methods in Applied Mechanics and Engineering, 1986, 55(3): 339-348.</a></div>
-</article><div class="post-copyright"><div class="post-copyright__title"><span class="post-copyright-info"><h>扩展一：单纯形上的质量集中——从判据到构造</h></span></div><div class="post-copyright__type"><span class="post-copyright-info"><a href="/posts/c0d3ecf8.html">/posts/c0d3ecf8.html</a></span></div><div class="post-copyright-m"><div class="post-copyright-m-info"><div class="post-copyright-a"><h>作者</h><div class="post-copyright-cc-info"><h>Hatsusakuramiku</h></div></div><div class="post-copyright-c"><h>发布于</h><div class="post-copyright-cc-info"><h>2026-11-13</h></div></div><div class="post-copyright-u"><h>更新于</h><div class="post-copyright-cc-info"><h>2026-12-02</h></div></div><div class="post-copyright-c"><h>许可协议</h><div class="post-copyright-cc-info"><a class="icon" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a><a rel="noopener" target="_blank" title="CC BY-NC-SA 4.0" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></div></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>学习</a></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/cfe53629.html"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">数学分析（系列总览）</div></div></a></div><div class="next-post pull-right"><a href="/posts/f8869725.html"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">第 5 章 变分方法与有限元（七）：二维有限元与多重网格</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/posts/cfe53629.html" title="数学分析（系列总览）"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-13</div><div class="title">数学分析（系列总览）</div></div></a></div><div><a href="/posts/a4efc3f8.html" title="数学分析 1.1：实数完备性——一切从这条公理开始"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100723659_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.1：实数完备性——一切从这条公理开始</div></div></a></div><div><a href="/posts/ac14083c.html" title="数学分析 1.2：数列极限——ε-N 语言到底在说什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100886812_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.2：数列极限——ε-N 语言到底在说什么</div></div></a></div><div><a href="/posts/6fe04a7.html" title="数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100891310_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理</div></div></a></div><div><a href="/posts/3a8afdfc.html" title="数学分析 1.4：导数与微分——切线到底是什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p1.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.4：导数与微分——切线到底是什么</div></div></a></div><div><a href="/posts/2f0bf545.html" title="数学分析 1.5：中值定理——微分学的枢纽"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.5：中值定理——微分学的枢纽</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><svg class="meta_icon" style="width:22px;height:22px;position:relative;top:5px"><use xlink:href="#icon-mulu1"></use></svg><span style="font-weight:bold">目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E6%91%98%E8%A6%81-p-center"><span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E2%91%A0-%E5%9F%BA%E7%A1%80%EF%BC%9A%E4%BB%8E%E8%B4%A8%E9%87%8F%E7%9F%A9%E9%98%B5%E5%88%B0%E5%AF%B9%E8%A7%92%E7%9F%A9%E9%98%B5-p-center"><span class="toc-text">① 基础：从质量矩阵到对角矩阵</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-1-%E8%B4%A8%E9%87%8F%E7%9F%A9%E9%98%B5%E6%98%AF%E4%BB%80%E4%B9%88-p-center"><span class="toc-text">1.1 质量矩阵是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%BE%E5%BC%8F%E6%8E%A8%E8%BF%9B%E6%80%95%E5%AE%83-p-center"><span class="toc-text">1.2 为什么显式推进怕它</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-3-%E4%B8%80%E4%B8%AA%E6%89%8B%E7%AE%97%E4%BE%8B%E5%AD%90%EF%BC%9A-P-1-%E4%B8%89%E8%A7%92%E5%BD%A2-p-center"><span class="toc-text">1.3 一个手算例子：$P_1$ 三角形</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-4-%E4%B8%A4%E7%A7%8D%E9%9B%86%E4%B8%AD%EF%BC%9A%E8%A1%8C%E5%92%8C%E4%B8%8E%E8%8A%82%E7%82%B9%E6%B1%82%E7%A7%AF-p-center"><span class="toc-text">1.4 两种集中：行和与节点求积</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-5-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%89%E8%A7%92%E5%BD%A2%E6%AF%94%E5%8C%BA%E9%97%B4%E9%BA%BB%E7%83%A6-p-center"><span class="toc-text">1.5 为什么三角形比区间麻烦</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E2%91%A1-%E6%A0%87%E5%87%86%EF%BC%9A%E5%88%A4%E6%8D%AE%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%8F%AF%E8%A1%8C%E8%A1%A8-p-center"><span class="toc-text">② 标准：判据、权重与可行表</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-1-%E5%88%A4%E6%8D%AE%EF%BC%9A%E4%B8%89%E4%B8%AA%E6%9D%A1%E4%BB%B6-p-center"><span class="toc-text">2.1 判据：三个条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-2-%E6%9D%83%E9%87%8D%E6%96%B9%E7%A8%8B-p-center"><span class="toc-text">2.2 权重方程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-3-%E4%BA%8C%E7%BB%B4%E6%AD%A3%E6%80%A7%E8%A1%A8-p-center"><span class="toc-text">2.3 二维正性表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-4-36-%E7%82%B9%E8%A7%84%E5%88%99-p-center"><span class="toc-text">2.4 36 点规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-5-%E4%B8%89%E7%BB%B4%E6%AD%A3%E6%80%A7%E8%A1%A8-p-center"><span class="toc-text">2.5 三维正性表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-6-%E8%A1%8C%E5%92%8C%E4%B8%8E%E8%8A%82%E7%82%B9%E6%B1%82%E7%A7%AF%E4%BD%95%E6%97%B6%E9%87%8D%E5%90%88-p-center"><span class="toc-text">2.6 行和与节点求积何时重合</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E2%91%A2-%E6%B7%B1%E5%85%A5%EF%BC%9A%E6%AD%A3%E6%80%A7%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E5%A4%B1%E8%B4%A5%EF%BC%8C%E7%B2%BE%E5%BA%A6%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E6%8E%89-p-center"><span class="toc-text">③ 深入：正性为什么会失败，精度为什么会掉</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-1-%E9%A1%B6%E7%82%B9%E6%9D%83%E9%87%8D%E7%9A%84%E8%A7%A3%E6%9E%90-p-center"><span class="toc-text">3.1 顶点权重的解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-2-%E6%AD%A3%E6%9D%83%E6%8B%9F%E5%90%88%E4%B8%BA%E4%BB%80%E4%B9%88%E6%95%91%E4%B8%8D%E4%BA%86-P-2-p-center"><span class="toc-text">3.2 正权拟合为什么救不了 $P_2$</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-3-%E7%89%B9%E5%BE%81%E5%80%BC%EF%BC%9ARayleigh-%E5%95%86%E4%B8%8E%E9%98%B6%E6%95%B0-p-center"><span class="toc-text">3.3 特征值：Rayleigh 商与阶数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-4-%E6%B3%A2%E5%8A%A8%EF%BC%9ACFL%E3%80%81%E7%9B%B8%E4%BD%8D%E4%B8%8E%E8%89%B2%E6%95%A3-p-center"><span class="toc-text">3.4 波动：CFL、相位与色散</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-5-%E6%9D%A1%E4%BB%B6%E6%95%B0%E3%80%81%E8%88%8D%E5%85%A5%E4%B8%8E%E5%B9%B6%E8%A1%8C-p-center"><span class="toc-text">3.5 条件数、舍入与并行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-6-%E4%B8%89%E7%BB%B4%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E9%9A%BE-p-center"><span class="toc-text">3.6 三维为什么更难</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E2%91%A3-%E6%8B%93%E5%B1%95%EF%BC%9A%E6%9E%84%E9%80%A0%E3%80%81%E8%B0%B1%E5%85%83%E3%80%81%E6%96%87%E7%8C%AE%E4%B8%8E%E8%BE%B9%E7%95%8C-p-center"><span class="toc-text">④ 拓展：构造、谱元、文献与边界</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-1-%E6%9E%84%E9%80%A0%E9%85%8D%E6%96%B9%EF%BC%9A%E4%BA%94%E6%AD%A5-p-center"><span class="toc-text">4.1 构造配方：五步</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-2-%E8%B0%B1%E5%85%83%E4%B8%8E%E6%B1%82%E7%A7%AF%E5%85%83-p-center"><span class="toc-text">4.2 谱元与求积元</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-3-%E6%B3%A2%E5%8A%A8%E5%8D%95%E5%85%83%E4%B8%8E%E8%89%B2%E6%95%A3%E4%BC%98%E5%8C%96-p-center"><span class="toc-text">4.3 波动单元与色散优化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-4-p-%E8%87%AA%E9%80%82%E5%BA%94%E4%B8%8E%E6%82%AC%E6%8C%82%E8%8A%82%E7%82%B9-p-center"><span class="toc-text">4.4 $p$ 自适应与悬挂节点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-5-%E6%96%87%E7%8C%AE%E8%84%89%E7%BB%9C-p-center"><span class="toc-text">4.5 文献脉络</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-6-%E4%BA%94%E4%B8%AA%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-p-center"><span class="toc-text">4.6 五个常见误区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-7-%E7%BB%93%E8%AE%BA%E4%B8%8E%E8%BE%B9%E7%95%8C-p-center"><span class="toc-text">4.7 结论与边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-4-8-%E6%9C%AF%E8%AF%AD%E8%A1%A8-p-center"><span class="toc-text">4.8 术语表</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-A-%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E7%9A%84%E8%A3%85%E9%85%8D%E4%BE%8B%E5%AD%90-p-center"><span class="toc-text">附录 A　一个完整的装配例子</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-B-36-%E7%82%B9%E8%A7%84%E5%88%99%E7%9A%84%E6%96%B9%E7%A8%8B%E6%95%B0%E4%B8%8E%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98-p-center"><span class="toc-text">附录 B　36 点规则的方程数与最小二乘</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-C-%E4%BA%8C%E7%BB%B4%E6%B3%A2%E5%8A%A8%E7%9A%84%E5%AE%8C%E6%95%B4%E7%AE%97%E4%BE%8B-p-center"><span class="toc-text">附录 C　二维波动的完整算例</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-D-%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF-p-center"><span class="toc-text">附录 D　应用场景</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-E-%E5%BC%80%E6%94%BE%E9%97%AE%E9%A2%98-p-center"><span class="toc-text">附录 E　开放问题</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-F-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%EF%BC%9A%E4%B8%80%E6%9D%A1%E5%8F%AF%E8%BF%90%E8%A1%8C%E7%9A%84%E6%B5%81%E7%A8%8B-p-center"><span class="toc-text">附录 F　从零实现：一条可运行的流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-G-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%8F%AF%E5%A4%8D%E7%8E%B0%E6%80%A7-p-center"><span class="toc-text">附录 G　实验设置与可复现性</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-H-%E4%B8%8E%E6%9C%89%E9%99%90%E4%BD%93%E7%A7%AF%E3%80%81%E6%9C%89%E9%99%90%E5%B7%AE%E5%88%86%E7%9A%84%E5%85%B3%E7%B3%BB-p-center"><span class="toc-text">附录 H　与有限体积、有限差分的关系</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-I-%E8%B4%A8%E9%87%8F%E9%9B%86%E4%B8%AD%E3%80%81%E8%87%AA%E9%80%82%E5%BA%94%E4%B8%8E%E8%B6%85%E5%A4%A7%E5%8C%BA%E5%9F%9F-p-center"><span class="toc-text">附录 I　质量集中、自适应与超大区域</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-J-%E7%A8%B3%E5%AE%9A%E6%80%A7%E5%88%86%E6%9E%90%E7%9A%84%E7%BB%86%E8%8A%82-p-center"><span class="toc-text">附录 J　稳定性分析的细节</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-K-%E8%B4%A8%E9%87%8F%E7%9F%A9%E9%98%B5%E7%9A%84%E4%BB%A3%E6%95%B0%E6%80%A7%E8%B4%A8-p-center"><span class="toc-text">附录 K　质量矩阵的代数性质</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-L-%E5%8E%86%E5%8F%B2%E4%B8%8E%E4%BA%BA%E7%89%A9-p-center"><span class="toc-text">附录 L　历史与人物</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-M-%E4%B8%8E%E9%97%B4%E6%96%AD%E6%9C%89%E9%99%90%E5%85%83%E7%9A%84%E5%85%B3%E7%B3%BB-p-center"><span class="toc-text">附录 M　与间断有限元的关系</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-N-%E7%BB%93%E6%9E%84%E6%8C%AF%E5%8A%A8%E4%B8%8E%E5%B1%88%E6%9B%B2-p-center"><span class="toc-text">附录 N　结构振动与屈曲</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-O-%E4%B9%A0%E9%A2%98%E4%B8%8E%E9%98%85%E8%AF%BB%E5%BB%BA%E8%AE%AE-p-center"><span class="toc-text">附录 O　习题与阅读建议</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-P-%E4%B8%80%E7%BB%B4-GLL-%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E5%85%8D%E8%B4%B9%E2%80%9D-p-center"><span class="toc-text">附录 P　一维 GLL 为什么“免费”</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-Q-%E4%B8%80%E5%BC%A0%E6%80%BB%E8%A1%A8-p-center"><span class="toc-text">附录 Q　一张总表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-R-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98-p-center"><span class="toc-text">附录 R　常见问题</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-S-%E9%9D%9E%E7%BA%BF%E6%80%A7%E4%B8%8E%E8%80%A6%E5%90%88%E9%97%AE%E9%A2%98-p-center"><span class="toc-text">附录 S　非线性与耦合问题</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-U-%E8%A3%85%E9%85%8D%E7%9A%84%E4%BC%AA%E4%BB%A3%E7%A0%81%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-p-center"><span class="toc-text">附录 U　装配的伪代码与数据结构</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-V-%E8%AF%AF%E5%B7%AE%E9%A2%84%E7%AE%97%EF%BC%9A%E4%B8%89%E4%BB%BD%E8%AF%AF%E5%B7%AE%E6%80%8E%E4%B9%88%E5%88%86-p-center"><span class="toc-text">附录 V　误差预算：三份误差怎么分</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E9%99%84%E5%BD%95-W-%E5%85%B3%E4%BA%8E-36-%E7%82%B9%E8%A7%84%E5%88%99%E7%9A%84%E6%B3%A8%E8%AE%B0-p-center"><span class="toc-text">附录 W　关于 36 点规则的注记</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E7%BB%93%E8%AF%AD-p-center"><span class="toc-text">结语</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE-p-center"><span class="toc-text">参考文献</span></a></li></ol></div></div></div></div></main><footer id="footer" style="background-color: transparent;"><div id="footer-wrap"><div id="ft"><div class="ft-item-1"><div class="t-top"><div class="t-t-l"><p class="ft-t t-l-t">格言🧬</p><div class="bg-ad"><div>再看看那个光点，它就在这里，这是家园，这是我们 —— 你所爱的每一个人，你认识的每一个人，你听说过的每一个人，曾经有过的每一个人，都在它上面度过他们的一生✨</div><div class="btn-xz-box"><a class="btn-xz" href="/box/astronomy/">点击开启星辰之旅</a></div></div></div><div class="t-t-r"><p class="ft-t t-l-t">猜你想看💡</p><ul class="ft-links"><li><a href="/archives/">开源指南</a><a href="/box/nav/">网址导航</a></li><li><a href="/social/link/">我的朋友</a></li><li><a href="/personal/about/">关于作者</a><a href="/archives/">文章归档</a></li><li><a href="/categories/">文章分类</a><a href="/tags/">文章标签</a></li><li><a href="/box/gallery/">我的画廊</a><a href="/site/time/">建设进程</a></li></ul></div></div></div><div class="ft-item-2"><p class="ft-t">推荐友链⌛</p><div class="ft-img-group"><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.com/" title="本站"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/" title="Hexo"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1036/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://butterfly.js.org/" title="Butterfly"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1039/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.org/" title="示例站点 A"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1044/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1015/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1016/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div></div></div></div><div class="copyright"><span><b>&copy;2022-2026</b></span><span><b>&nbsp;&nbsp;By Hatsusakuramiku</b></span></div><div id="workboard"></div><p id="ghbdages"><a class="github-badge" target="_blank" href="https://hexo.io/" style="margin-inline:5px" title="博客框架为Hexo_v6.3.0"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Frame-Hexo-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/jerryc127/hexo-theme-butterfly" style="margin-inline:5px" title="主题版本 Butterfly_v4.3.1"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Theme-Butterfly-6513df.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/fomalhaut1998/hexo-theme-Fomalhaut" style="margin-inline:5px" title="本站主题美化基于Fomalhaut🥝的开源项目‘hexo-theme-Fomalhaut’修改"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%F0%9F%A5%9DFomalhaut-hexo--theme--Fomalhaut-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://icp.gov.moe/?keyword=20226403" style="margin-inline:5px" title="本站已加入萌ICP豪华套餐，萌ICP备20226403号"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%E8%90%8CICP%E5%A4%87-20226403-ff69b4.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/" style="margin-inline:5px" title="本网站源码由Github提供存储仓库"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Source-GitHub-d021d6.svg" alt=""/></a><a class="github-badge" target="_blank" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" style="margin-inline:5px" title="本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Copyright-BY--NC--SA--4.0-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://vercel.com/" style="margin-inline:5px" title="本站采用多线部署，次线部署于Vercel"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Hosted-Vercel-brightgreen.svg" alt=""/></a></p></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><a class="icon-V hidden" onclick="switchNightMode()" title="浅色和深色模式转换"><svg width="25" height="25" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon"></use></svg></a><button class="share" type="button" title="右键模式" onclick="changeMouseMode()"><i class="fas fa-mouse"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog right_side"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button class="share" type="button" title="分享链接" onclick="share()"><i class="fas fa-share-nodes"></i></button><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i><span id="percent">0<span>%</span></span></button><button id="go-down" type="button" title="直达底部" onclick="btf.scrollToDest(document.body.scrollHeight, 500)"><i class="fas fa-arrow-down"></i></button></div></div><div class="js-pjax" id="rightMenu"><div class="rightMenu-group rightMenu-small"><a class="rightMenu-item" href="javascript:window.history.back();"><i class="fa fa-arrow-left"></i></a><a class="rightMenu-item" href="javascript:window.history.forward();"><i class="fa fa-arrow-right"></i></a><a class="rightMenu-item" href="javascript:window.location.reload();"><i class="fa fa-refresh"></i></a><a class="rightMenu-item" href="javascript:rmf.scrollToTop();"><i class="fa fa-arrow-up"></i></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-text"><a class="rightMenu-item" href="javascript:rmf.copySelect();"><i class="fa fa-copy"></i><span>复制</span></a><a class="rightMenu-item" href="javascript:window.open(&quot;https://www.baidu.com/s?wd=&quot;+window.getSelection().toString());window.location.reload();"><i class="fa fa-search"></i><span>百度搜索</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-too"><a class="rightMenu-item" href="javascript:window.open(window.getSelection().toString());window.location.reload();"><i class="fa fa-link"></i><span>转到链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-paste"><a class="rightMenu-item" href="javascript:rmf.paste()"><i class="fa fa-copy"></i><span>粘贴</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-post"><a class="rightMenu-item" href="#post-comment"><i class="fas fa-comment"></i><span>空降评论</span></a><a class="rightMenu-item" href="javascript:rmf.copyWordsLink()"><i class="fa fa-link"></i><span>复制本文地址</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-to"><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>新窗口打开</span></a><a class="rightMenu-item" id="menu-too" href="javascript:rmf.open()"><i class="fa fa-link"></i><span>转到链接</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-img"><a class="rightMenu-item" href="javascript:rmf.saveAs()"><i class="fa fa-download"></i><span>保存图片</span></a><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>在新窗口打开</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制图片链接</span></a></div><div class="rightMenu-group rightMenu-line"><a class="rightMenu-item" href="javascript:randomPost()"><i class="fa fa-paper-plane"></i><span>随便逛逛</span></a><a class="rightMenu-item" href="javascript:switchNightMode();"><i class="fa fa-moon"></i><span>昼夜切换</span></a><a class="rightMenu-item" href="/personal/about/"><i class="fa fa-info-circle"></i><span>关于博客</span></a><a class="rightMenu-item" href="javascript:toggleWinbox();"><i class="fas fa-cog"></i><span>美化设置</span></a><a class="rightMenu-item" href="javascript:rmf.fullScreen();"><i class="fas fa-expand"></i><span>切换全屏</span></a><a class="rightMenu-item" href="javascript:window.print();"><i class="fa-solid fa-print"></i><span>打印页面</span></a></div></div><div><script src="/js/utils.js?v=20261005-scroll1"></script><script src="/js/main.js?v=20261005-scroll1"></script><script src="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.umd.js"></script><script src="https://registry.npmmirror.com/instant.page/5.1.0/files/instantpage.js" type="module"></script><script src="https://registry.npmmirror.com/vanilla-lazyload/17.3.1/files/dist/lazyload.iife.min.js"></script><script async="async">var preloader = {
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[8]"></span><a class="reference-anchor" href="#referto_[8]">[8]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/s10665-006-9085-7" target="_blank" rel="noopener">GIRALDO F X, TAYLOR M A. A diagonal-mass-matrix triangular-spectral-element method based on cubature points[J]. Journal of Engineering Mathematics, 2007, 56(3): 307-322.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[9]"></span><a class="reference-anchor" href="#referto_[9]">[9]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1007/978-3-662-04823-8" target="_blank" rel="noopener">COHEN G. Higher-Order Numerical Methods for Transient Wave Equations[M]. Berlin: Springer, 2002.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[10]"></span><a class="reference-anchor" href="#referto_[10]">[10]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1002/nme.1620180103" target="_blank" rel="noopener">MULLEN R, BELYTSCHKO T. Dispersion analysis of finite element semidiscretizations of the two-dimensional wave equation[J]. International Journal for Numerical Methods in Engineering, 1982, 18(1): 11-29.</a></div>
+<div class="reference-source"><span class="hidden-anchor" id="referfrom_[11]"></span><a class="reference-anchor" href="#referto_[11]">[11]<div class="reference-anchor-up fa-solid fa-angles-up"></div></a><a class="reference-link" href="https://doi.org/10.1016/j.cam.2025.116782" target="_blank" rel="noopener">WORKU Z A, HICKEN J E, ZINGG D W. Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra[J]. Journal of Computational and Applied Mathematics, 2026, 472: 116782.</a></div>
+</article><div class="post-copyright"><div class="post-copyright__title"><span class="post-copyright-info"><h>扩展一：单纯形上的质量集中——节点、权重与提阶的边界</h></span></div><div class="post-copyright__type"><span class="post-copyright-info"><a href="/posts/c0d3ecf8.html">/posts/c0d3ecf8.html</a></span></div><div class="post-copyright-m"><div class="post-copyright-m-info"><div class="post-copyright-a"><h>作者</h><div class="post-copyright-cc-info"><h>Hatsusakuramiku</h></div></div><div class="post-copyright-c"><h>发布于</h><div class="post-copyright-cc-info"><h>2026-11-13</h></div></div><div class="post-copyright-u"><h>更新于</h><div class="post-copyright-cc-info"><h>2026-12-03</h></div></div><div class="post-copyright-c"><h>许可协议</h><div class="post-copyright-cc-info"><a class="icon" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a><a rel="noopener" target="_blank" title="CC BY-NC-SA 4.0" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></div></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>学习</a></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/cfe53629.html"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">数学分析（系列总览）</div></div></a></div><div class="next-post pull-right"><a href="/posts/f8869725.html"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">第 5 章 变分方法与有限元（七）：二维有限元与多重网格</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/posts/cfe53629.html" title="数学分析（系列总览）"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100513742_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-13</div><div class="title">数学分析（系列总览）</div></div></a></div><div><a href="/posts/a4efc3f8.html" title="数学分析 1.1：实数完备性——一切从这条公理开始"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100723659_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.1：实数完备性——一切从这条公理开始</div></div></a></div><div><a href="/posts/ac14083c.html" title="数学分析 1.2：数列极限——ε-N 语言到底在说什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100886812_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.2：数列极限——ε-N 语言到底在说什么</div></div></a></div><div><a href="/posts/6fe04a7.html" title="数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/background/100891310_p0.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.3：函数极限与连续性——从 ε-δ 到闭区间上的三大定理</div></div></a></div><div><a href="/posts/3a8afdfc.html" title="数学分析 1.4：导数与微分——切线到底是什么"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p1.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-30</div><div class="title">数学分析 1.4：导数与微分——切线到底是什么</div></div></a></div><div><a href="/posts/2f0bf545.html" title="数学分析 1.5：中值定理——微分学的枢纽"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://aws.mikufans.date/hexo/img/background/102673006_p2.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-14</div><div class="title">数学分析 1.5：中值定理——微分学的枢纽</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><svg class="meta_icon" style="width:22px;height:22px;position:relative;top:5px"><use xlink:href="#icon-mulu1"></use></svg><span style="font-weight:bold">目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E6%91%98%E8%A6%81-p-center"><span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-1-%E8%8A%82%E7%82%B9%E4%B8%8E%E6%9D%83%E9%87%8D-p-center"><span class="toc-text">1　节点与权重</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-1-%E5%AF%B9%E8%A7%92%E5%8C%96%E5%8F%AA%E9%9C%80%E8%A6%81%E4%B8%80%E4%BB%B6%E4%BA%8B-p-center"><span class="toc-text">1.1　对角化只需要一件事</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-2-%E7%82%B9%E6%80%8E%E4%B9%88%E9%80%89-p-center"><span class="toc-text">1.2　点怎么选</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-3-%E6%9D%83%E6%80%8E%E4%B9%88%E5%AE%9A-p-center"><span class="toc-text">1.3　权怎么定</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-1-4-%E6%AD%A3%E6%80%A7%E8%A1%A8-p-center"><span class="toc-text">1.4　正性表</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-2-%E4%B8%BA%E4%BB%80%E4%B9%88-%E7%9B%B4%E6%8E%A5%E6%8F%90%E9%98%B6-%E4%B8%8D%E5%8F%AF%E8%A1%8C-p-center"><span class="toc-text">2　为什么&quot;直接提阶&quot;不可行</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-1-%E8%87%AA%E7%94%B1%E5%BA%A6%E8%B4%A6%EF%BC%9A%E6%9D%83%E9%87%8D%E5%B7%B2%E7%BB%8F%E8%A2%AB%E9%94%81%E6%AD%BB-p-center"><span class="toc-text">2.1　自由度账：权重已经被锁死</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-2-%E9%AB%98%E6%96%AF%E9%9A%9C%E7%A2%8D%EF%BC%9A-2k-%E6%AC%A1%E7%B2%BE%E7%A1%AE%E7%9A%84%E8%A7%84%E5%88%99%E5%87%A0%E4%B9%8E%E4%B8%8D%E5%AD%98%E5%9C%A8-p-center"><span class="toc-text">2.2　高斯障碍：$2k$ 次精确的规则几乎不存在</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-3-%E6%AD%A3%E6%80%A7%E9%9A%9C%E7%A2%8D%EF%BC%9A%E7%AC%A6%E5%8F%B7%E9%9A%8F%E9%98%B6%E6%95%B0%E7%BF%BB%E8%BD%AC-p-center"><span class="toc-text">2.3　正性障碍：符号随阶数翻转</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-2-4-%E6%95%88%E7%8E%87%E8%B4%A6%EF%BC%9A%E6%AC%A1%E6%95%B0%E4%B8%8E%E8%8A%82%E7%82%B9%E6%95%B0%E7%9A%84%E6%B1%87%E7%8E%87%E4%B8%8D%E5%88%92%E7%AE%97-p-center"><span class="toc-text">2.4　效率账：次数与节点数的汇率不划算</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-3-%E6%80%8E%E4%B9%88%E8%A7%A3%E5%86%B3-p-center"><span class="toc-text">3　怎么解决</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-1-%E5%AF%B9%E7%A7%B0%E8%BD%A8%E9%81%93%E7%9F%A9%E6%8B%9F%E5%90%88-p-center"><span class="toc-text">3.1　对称轨道矩拟合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-2-%E6%96%87%E7%8C%AE%E9%87%8C%E7%9A%84%E5%90%8C%E4%B8%80%E6%9D%A1%E8%B7%AF%E7%BA%BF-p-center"><span class="toc-text">3.2　文献里的同一条路线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-3-%E5%88%86%E5%9D%97%E6%B1%82%E7%A7%AF%EF%BC%9A%E8%B4%A8%E9%87%8F%E7%94%A8%E8%8A%82%E7%82%B9%E8%A7%84%E5%88%99%EF%BC%8C%E5%85%B6%E4%BD%99%E7%94%A8%E9%AB%98%E9%98%B6%E8%A7%84%E5%88%99-p-center"><span class="toc-text">3.3　分块求积：质量用节点规则，其余用高阶规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-4-%E5%AE%8F%E5%8D%95%E5%85%83%EF%BC%9A%E6%8A%8A-h-%E7%94%A8%E8%B5%B7%E6%9D%A5-p-center"><span class="toc-text">3.4　宏单元：把 $h$ 用起来</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#center-p-3-5-%E6%80%8E%E4%B9%88%E9%80%89-p-center"><span class="toc-text">3.5　怎么选</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-4-%E6%95%B0%E5%80%BC%E9%AA%8C%E8%AF%81-p-center"><span class="toc-text">4　数值验证</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-5-%E7%BB%93%E8%AE%BA-p-center"><span class="toc-text">5　结论</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#center-p-%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE-p-center"><span class="toc-text">参考文献</span></a></li></ol></div></div></div></div></main><footer id="footer" style="background-color: transparent;"><div id="footer-wrap"><div id="ft"><div class="ft-item-1"><div class="t-top"><div class="t-t-l"><p class="ft-t t-l-t">格言🧬</p><div class="bg-ad"><div>再看看那个光点，它就在这里，这是家园，这是我们 —— 你所爱的每一个人，你认识的每一个人，你听说过的每一个人，曾经有过的每一个人，都在它上面度过他们的一生✨</div><div class="btn-xz-box"><a class="btn-xz" href="/box/astronomy/">点击开启星辰之旅</a></div></div></div><div class="t-t-r"><p class="ft-t t-l-t">猜你想看💡</p><ul class="ft-links"><li><a href="/archives/">开源指南</a><a href="/box/nav/">网址导航</a></li><li><a href="/social/link/">我的朋友</a></li><li><a href="/personal/about/">关于作者</a><a href="/archives/">文章归档</a></li><li><a href="/categories/">文章分类</a><a href="/tags/">文章标签</a></li><li><a href="/box/gallery/">我的画廊</a><a href="/site/time/">建设进程</a></li></ul></div></div></div><div class="ft-item-2"><p class="ft-t">推荐友链⌛</p><div class="ft-img-group"><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.com/" title="本站"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/assets/avatar.webp" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/" title="Hexo"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1036/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://butterfly.js.org/" title="Butterfly"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1039/100/100" alt=""/></a></div><div class="img-group-item"><a target="_blank" rel="noopener" href="https://example.org/" title="示例站点 A"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1044/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1015/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1016/100/100" alt=""/></a></div><div class="img-group-item"><a href="javascript:void(0)" title="广告位招租"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://picsum.photos/id/1018/100/100" alt=""/></a></div></div></div></div><div class="copyright"><span><b>&copy;2022-2026</b></span><span><b>&nbsp;&nbsp;By Hatsusakuramiku</b></span></div><div id="workboard"></div><p id="ghbdages"><a class="github-badge" target="_blank" href="https://hexo.io/" style="margin-inline:5px" title="博客框架为Hexo_v6.3.0"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Frame-Hexo-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/jerryc127/hexo-theme-butterfly" style="margin-inline:5px" title="主题版本 Butterfly_v4.3.1"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Theme-Butterfly-6513df.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/fomalhaut1998/hexo-theme-Fomalhaut" style="margin-inline:5px" title="本站主题美化基于Fomalhaut🥝的开源项目‘hexo-theme-Fomalhaut’修改"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%F0%9F%A5%9DFomalhaut-hexo--theme--Fomalhaut-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://icp.gov.moe/?keyword=20226403" style="margin-inline:5px" title="本站已加入萌ICP豪华套餐，萌ICP备20226403号"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/%E8%90%8CICP%E5%A4%87-20226403-ff69b4.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://github.com/" style="margin-inline:5px" title="本网站源码由Github提供存储仓库"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Source-GitHub-d021d6.svg" alt=""/></a><a class="github-badge" target="_blank" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" style="margin-inline:5px" title="本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Copyright-BY--NC--SA--4.0-blue.svg" alt=""/></a><a class="github-badge" target="_blank" href="https://vercel.com/" style="margin-inline:5px" title="本站采用多线部署，次线部署于Vercel"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Hosted-Vercel-brightgreen.svg" alt=""/></a></p></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><a class="icon-V hidden" onclick="switchNightMode()" title="浅色和深色模式转换"><svg width="25" height="25" viewBox="0 0 1024 1024"><use id="modeicon" xlink:href="#icon-moon"></use></svg></a><button class="share" type="button" title="右键模式" onclick="changeMouseMode()"><i class="fas fa-mouse"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog right_side"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button class="share" type="button" title="分享链接" onclick="share()"><i class="fas fa-share-nodes"></i></button><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i><span id="percent">0<span>%</span></span></button><button id="go-down" type="button" title="直达底部" onclick="btf.scrollToDest(document.body.scrollHeight, 500)"><i class="fas fa-arrow-down"></i></button></div></div><div class="js-pjax" id="rightMenu"><div class="rightMenu-group rightMenu-small"><a class="rightMenu-item" href="javascript:window.history.back();"><i class="fa fa-arrow-left"></i></a><a class="rightMenu-item" href="javascript:window.history.forward();"><i class="fa fa-arrow-right"></i></a><a class="rightMenu-item" href="javascript:window.location.reload();"><i class="fa fa-refresh"></i></a><a class="rightMenu-item" href="javascript:rmf.scrollToTop();"><i class="fa fa-arrow-up"></i></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-text"><a class="rightMenu-item" href="javascript:rmf.copySelect();"><i class="fa fa-copy"></i><span>复制</span></a><a class="rightMenu-item" href="javascript:window.open(&quot;https://www.baidu.com/s?wd=&quot;+window.getSelection().toString());window.location.reload();"><i class="fa fa-search"></i><span>百度搜索</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-too"><a class="rightMenu-item" href="javascript:window.open(window.getSelection().toString());window.location.reload();"><i class="fa fa-link"></i><span>转到链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-paste"><a class="rightMenu-item" href="javascript:rmf.paste()"><i class="fa fa-copy"></i><span>粘贴</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-post"><a class="rightMenu-item" href="#post-comment"><i class="fas fa-comment"></i><span>空降评论</span></a><a class="rightMenu-item" href="javascript:rmf.copyWordsLink()"><i class="fa fa-link"></i><span>复制本文地址</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-to"><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>新窗口打开</span></a><a class="rightMenu-item" id="menu-too" href="javascript:rmf.open()"><i class="fa fa-link"></i><span>转到链接</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-img"><a class="rightMenu-item" href="javascript:rmf.saveAs()"><i class="fa fa-download"></i><span>保存图片</span></a><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>在新窗口打开</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制图片链接</span></a></div><div class="rightMenu-group rightMenu-line"><a class="rightMenu-item" href="javascript:randomPost()"><i class="fa fa-paper-plane"></i><span>随便逛逛</span></a><a class="rightMenu-item" href="javascript:switchNightMode();"><i class="fa fa-moon"></i><span>昼夜切换</span></a><a class="rightMenu-item" href="/personal/about/"><i class="fa fa-info-circle"></i><span>关于博客</span></a><a class="rightMenu-item" href="javascript:toggleWinbox();"><i class="fas fa-cog"></i><span>美化设置</span></a><a class="rightMenu-item" href="javascript:rmf.fullScreen();"><i class="fas fa-expand"></i><span>切换全屏</span></a><a class="rightMenu-item" href="javascript:window.print();"><i class="fa-solid fa-print"></i><span>打印页面</span></a></div></div><div><script src="/js/utils.js?v=20261005-scroll1"></script><script src="/js/main.js?v=20261005-scroll1"></script><script src="https://registry.npmmirror.com/@fancyapps/ui/4.0.31/files/dist/fancybox.umd.js"></script><script src="https://registry.npmmirror.com/instant.page/5.1.0/files/instantpage.js" type="module"></script><script src="https://registry.npmmirror.com/vanilla-lazyload/17.3.1/files/dist/lazyload.iife.min.js"></script><script async="async">var preloader = {
   endLoading: () => {
     document.body.style.overflow = 'auto';
     document.getElementById('loading-box').classList.add("loaded")
